@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FocusBack">
+<meta name="theme-color" content="#F5F3EE">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>FocusBack</title>
+<meta name="claude:search" content="A mobile web app that puts a short breathing pause between the user and short-video apps, reminds them of their own goal, and offers a 45-second focus game instead. It includes a weekly two-part attention check, short questionnaires, a time bank, levels, streaks and badges, in English and Traditional Chinese. Similar to digital-wellbeing apps like one sec or Forest.">
+
+<style>
+:root{--bg:#F5F3EE;--card:#FFFFFF;--ink:#1B2230;--mut:#677085;--pri:#1F7A6B;--pri2:#E4F1EE;--acc:#F2603E;--acc2:#FDEBE5;--line:#E7E2D8;--gold:#E8A317}
+body.bed{--bg:#0E1522;--card:#172133;--ink:#E7ECF4;--mut:#93A0B5;--pri:#57C1AC;--pri2:#1A3436;--acc:#FF7A5C;--acc2:#3A2420;--line:#26324A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang HK","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;transition:background .3s}
+body{min-height:100vh;min-height:100dvh}
+button{font-family:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+h1,h2,h3{margin:.2em 0 .3em;letter-spacing:-.01em}h1{font-size:28px}h2{font-size:22px}h3{font-size:17px}
+p{margin:.4em 0}
+a{color:var(--pri)}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.pg{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 92px)}
+.full{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column}
+.center{align-items:center;justify-content:center;text-align:center}
+.grow{flex:1}
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.brand b{color:var(--pri)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--pri2);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;border:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.card.hl{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri2)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 16px;font-weight:700;font-size:17px;line-height:1.2;margin:10px 0;background:var(--pri2);color:var(--ink);text-align:center}
+.btn.pri{background:var(--pri);color:#fff}
+.btn.ok{background:var(--acc);color:#fff}
+.btn.gh{background:transparent;border:1.5px solid var(--line)}
+.btn small{font-weight:600;opacity:.85;font-size:13px;margin-left:6px}
+.btn:active{transform:scale(.98)}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:15px;padding:12px;margin:4px auto;display:block}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px;line-height:1.1}.stat span{font-size:12px;color:var(--mut)}
+.bank{background:linear-gradient(135deg,var(--pri),#2C9C86);color:#fff;border:0}
+body.bed .bank{background:linear-gradient(135deg,#1F5F57,#27766A)}
+.bank .big{font-size:40px;font-weight:800;line-height:1.05}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--gold);border-radius:5px;transition:width .6s}
+.why{font-size:22px;font-weight:800;line-height:1.25;margin:4px 0}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:700}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:8px 0;font-size:16px;font-weight:600}
+.opt .e{font-size:26px;width:34px;text-align:center}
+.opt.sel{border-color:var(--pri);background:var(--pri2)}
+.opt small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;font-size:14px;font-weight:600}
+.chips button.sel{border-color:var(--pri);background:var(--pri2)}
+.act{background:var(--acc2);border-radius:16px;padding:14px 16px;margin:12px 0;font-size:16px;line-height:1.45}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.nav button{flex:1;border:0;background:none;padding:8px 0 9px;font-size:11px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:1px}
+.nav button span{font-size:21px;filter:grayscale(1);opacity:.7}.nav .on{color:var(--pri)}.nav .on span{filter:none;opacity:1}
+/* breathing */
+.ring{width:230px;height:230px;position:relative;display:grid;place-items:center;margin:26px 0 10px}
+.ring:before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--pri);opacity:.35}
+.bcirc{position:absolute;inset:0;border-radius:50%;background:var(--pri);opacity:.16;transform:scale(.5);transition:transform 2.5s ease-in-out,opacity 2.5s ease-in-out}
+.bcirc.in{transform:scale(1);opacity:.32}
+.btxt{position:relative;font-size:22px;font-weight:700}
+.cd{font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}
+/* games */
+.game{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);max-width:520px;margin:0 auto}
+.ghead{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:10px}
+.x{border:0;background:var(--pri2);width:38px;height:38px;border-radius:50%;font-size:16px;flex:none}
+.gt{font-weight:800;text-align:center;flex:1}
+.gsc{font-weight:800;font-size:20px;min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.tbar{height:6px;background:var(--line);margin:0 14px;border-radius:3px;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:var(--pri)}
+.hint{text-align:center;color:var(--mut);font-size:14px;padding:8px 12px}
+.ga{flex:1;position:relative;overflow:hidden;margin:0 10px 10px;border-radius:22px;background:var(--card);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
+.it{position:absolute;top:0;width:62px;height:62px;border:0;background:none;font-size:44px;line-height:62px;padding:0;will-change:transform;touch-action:none;text-align:center}
+.it.pop{opacity:0;transition:opacity .2s;scale:1.7}
+.it.bad{filter:drop-shadow(0 0 10px #f33)}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.combo{position:absolute;top:10px;right:14px;font-weight:800;color:var(--acc);font-size:20px;pointer-events:none}
+.dot{position:absolute;width:76px;height:76px;border-radius:50%;background:var(--acc);display:none;box-shadow:0 0 0 12px rgba(242,96,62,.18);transform:translate(-50%,-50%);pointer-events:none}
+.rmsg{position:absolute;left:0;right:0;top:42%;text-align:center;color:var(--mut);font-size:18px;pointer-events:none;padding:0 20px}.rmsg b{font-size:46px;color:var(--ink)}
+.cgrid{display:grid;place-items:center}
+.ctr{font:800 64px/1 ui-monospace,Menlo,monospace;color:var(--mut);min-height:70px;pointer-events:none}.ctr.on{color:var(--acc)}
+.dig{font-weight:800;pointer-events:none;line-height:1}
+.mask{width:120px;height:120px;border-radius:50%;border:6px solid var(--mut);position:relative;opacity:.55;pointer-events:none}
+.mask:before,.mask:after{content:"";position:absolute;left:50%;top:50%;width:150px;height:6px;background:var(--mut);transform:translate(-50%,-50%) rotate(45deg)}.mask:after{transform:translate(-50%,-50%) rotate(-45deg)}
+.big{font-size:56px;line-height:1.1}
+.score{font-size:52px;font-weight:800;line-height:1}
+.grid{font-size:26px;letter-spacing:2px;margin:8px 0}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.kv:last-child{border:0}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bdg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;font-size:12px;font-weight:600}
+.bdg .e{font-size:30px;display:block}.bdg.off{opacity:.35;filter:grayscale(1)}
+.lv{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:15px}.lv i{width:10px;height:10px;border-radius:50%;background:var(--line)}.lv.on i{background:var(--gold)}.lv.cur{font-weight:800}
+.step{display:flex;gap:12px;margin:14px 0}.step .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.code{display:flex;gap:8px;align-items:center;background:var(--pri2);border-radius:10px;padding:8px 10px;margin:6px 0;font:13px/1.3 ui-monospace,Menlo,monospace;word-break:break-all}
+.code span{flex:1}.code button{flex:none;border:0;background:var(--pri);color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;font-family:inherit}
+.sw{position:relative;width:52px;height:30px;border-radius:15px;background:var(--line);border:0;flex:none;transition:.2s}.sw:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}.sw.on{background:var(--pri)}.sw.on:after{left:25px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.set:last-child{border:0}
+.seg{display:flex;background:var(--pri2);border-radius:10px;padding:3px}.seg button{border:0;background:none;padding:7px 11px;border-radius:8px;font-size:14px;font-weight:600}.seg .on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.wk{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:8px}.wk div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut)}.wk i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--pri);min-height:3px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:30;max-width:88vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.cf{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.ov{position:fixed;inset:0;background:rgba(10,14,22,.5);display:grid;place-items:center;z-index:35;padding:20px}
+.mod{background:var(--card);border-radius:22px;padding:22px;max-width:400px;width:100%;text-align:center;max-height:85vh;overflow:auto}
+.prog{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 18px}.prog i{display:block;height:100%;background:var(--pri)}
+.logo{width:34px;height:34px}
+.hero{font-size:15px;color:var(--mut)}
+.pill3{display:grid;gap:10px;margin:18px 0}
+.pill3 div{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left}
+.pill3 b{font-size:22px}
+.note{font-size:13px;color:var(--mut);background:var(--pri2);border-radius:12px;padding:10px 12px;margin:10px 0}
+.reflist li{margin:6px 0;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="fx"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ========== storage & helpers ========== */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const KEY='focusback.v1';
+function today(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dayDiff(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5)}
+function weekKey(d){const x=new Date(d||new Date());x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return today(x)}
+function def(){return{v:1,lang:(navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en',onboarded:false,setupDone:false,goal:'',seg:'student',mins:10,pause:5,bed:{on:true,start:'22:30',end:'06:00'},sound:false,base:'',xp:0,streak:{n:0,last:null},frz:{left:2,wk:null},best:{rt:0,catch:0},days:{},tests:[],surveys:[],badges:{},gi:0,reasons:0,created:today()}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return Object.assign(def(),s)}catch(e){}return def()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load();
+const L=(en,zh)=>S.lang==='zh'?zh:en;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function D(k){k=k||today();if(!S.days[k])S.days[k]={opens:0,back:0,any:0,purp:0,games:0,saved:0,rs:{}};return S.days[k]}
+function fmtMin(m){m=Math.round(m);if(m<60)return m+L(' min',' 分鐘');const h=Math.floor(m/60),r=m%60;return h+L(' h ',' 小時 ')+(r?r+L(' min',' 分鐘'):'')}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function seedOf(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const DAY0='2026-12-01';
+function dailyNo(){return Math.max(1,dayDiff(DAY0,today())+1)}
+
+/* ========== feedback: toast, confetti, sound, modal ========== */
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+function confetti(n){const fx=$('#fx'),cs=['#1F7A6B','#F2603E','#E8A317','#57C1AC','#7C6CF2','#FF9BB3'];for(let i=0;i<(n||60);i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'%';c.style.background=cs[i%cs.length];c.style.animationDelay=Math.random()*.4+'s';c.style.animationDuration=1.2+Math.random()*.9+'s';fx.appendChild(c);setTimeout(()=>c.remove(),2600)}}
+let AC=null;
+function snd(k){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();const f={tick:880,bad:180,win:660,badge:990}[k]||600;o.frequency.value=f;o.type=k==='bad'?'sawtooth':'sine';g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(k==='win'?.5:.15));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.5)}catch(e){}}
+function modal(html,btns){closeModal();const o=document.createElement('div');o.className='ov';o.id='ov';o.innerHTML=`<div class="mod">${html}${btns||`<button class="btn pri" onclick="closeModal()">${L('Nice!','好！')}</button>`}</div>`;o.addEventListener('click',e=>{if(e.target===o)closeModal()});document.body.appendChild(o)}
+function closeModal(){const o=$('#ov');if(o)o.remove()}
+function copyText(t){const done=()=>toast(L('Copied','已複製'));if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(t).then(done).catch(()=>{fbCopy(t);done()})}fbCopy(t);done();return Promise.resolve()}
+function fbCopy(t){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
+function share(t){if(navigator.share){navigator.share({text:t}).catch(()=>{})}else copyText(t)}
+
+/* ========== levels, XP, streak, badges ========== */
+const LV=[0,60,200,450,900,1600,2600];
+const LVN=[['Scroller','滑手'],['Noticer','覺察者'],['Chooser','選擇者'],['Focus Builder','專注建造者'],['Attention Athlete','專注運動員'],['Mindful Master','正念大師'],['FocusBack Legend','專注傳奇']];
+const LVE=['🌀','👀','🧭','🧱','🏃','🧘','🏆'];
+function lvl(x){x=x==null?S.xp:x;let i=0;while(i<LV.length-1&&x>=LV[i+1])i++;return i}
+function lvName(i){return L(LVN[i][0],LVN[i][1])}
+function addXP(n){const b=lvl();S.xp+=n;save();const a=lvl();if(a>b){setTimeout(()=>{confetti(90);snd('badge');modal(`<div class="big">${LVE[a]}</div><h2>${L('Level up!','升級了！')}</h2><p>${L('You are now a','你現在是')} <b>${lvName(a)}</b>.</p><p class="mut sm">${L('Every pause you choose builds this identity.','每一次你選擇暫停，都在建立這個身份。')}</p>`)},700)}}
+function refreshFrz(){const w=weekKey();if(S.frz.wk!==w){S.frz.wk=w;S.frz.left=2}}
+function streakNow(){const st=S.streak;if(!st.last)return 0;const g=dayDiff(st.last,today());if(g<=1)return st.n;refreshFrz();return(g-1)<=S.frz.left?st.n:0}
+function markGood(){refreshFrz();const st=S.streak,t=today();if(st.last===t)return;if(!st.last)st.n=1;else{const g=dayDiff(st.last,t);if(g===1)st.n++;else if(g-1<=S.frz.left){S.frz.left-=g-1;st.n++;setTimeout(()=>toast(L('A streak freeze kept your streak alive ❄️','凍結卡保住了你的連續紀錄 ❄️')),1500)}else st.n=1}st.last=t;save();if(st.n>=7)badge('s7')}
+const BD={
+ first:['🌱','First Save','第一次回歸','Chose your goal over the scroll','第一次選擇目標，而不是滑片'],
+ ten:['🔟','10 in a Day','一天十次','Back to your goal 10 times in one day','一天內十次回到目標'],
+ owl:['🦉','Night Owl Tamed','馴服夜貓','Chose your goal during bedtime','在睡眠時段選擇了目標'],
+ s7:['🔥','7-Day Streak','連續七天','A good choice every day for a week','連續一星期每天都有好選擇'],
+ check:['🧪','First Check','首次檢測','Finished your first Attention Check','完成第一次專注檢測'],
+ up:['📈','Focus Up','專注提升','Focus Score up 5+ from baseline','專注分數比基線高 5 分以上'],
+ clean:['🎯','Clean Catch','完美接接','Focus Catch: 80%+ caught, no phones','專注接接樂：接中八成以上，一部手機都沒碰'],
+ fast:['⚡','Sub-250','250 毫秒內','Reflex Dot average under 250 ms','反應圓點平均少於 250 毫秒'],
+ hr5:['⏳','5 Hours Back','取回五小時','Reclaimed 5 hours in total','累計取回五小時'],
+ honest:['🪞','Honest 10','誠實十次','Named your reason 10 times','十次說出打開的原因']
+};
+function badge(id){if(S.badges[id])return;S.badges[id]=today();save();setTimeout(()=>{toast(BD[id][0]+' '+L('New badge: ','新徽章：')+L(BD[id][1],BD[id][2]));snd('badge')},1100)}
+function totalSaved(){return Object.values(S.days).reduce((a,d)=>a+d.saved,0)}
+
+/* ========== bedtime ========== */
+function tmin(s){const p=String(s||'0:0').split(':').map(Number);return p[0]*60+(p[1]||0)}
+function isBed(){if(!S.bed.on)return false;const d=new Date(),n=d.getHours()*60+d.getMinutes(),a=tmin(S.bed.start),b=tmin(S.bed.end);return a<b?(n>=a&&n<b):(n>=a||n<b)}
+
+/* ========== apps & content ========== */
+const APPS={instagram:{n:'Instagram',u:'instagram://'},tiktok:{n:'TikTok',u:'snssdk1233://'},youtube:{n:'YouTube',u:'youtube://'},facebook:{n:'Facebook',u:'fb://'},rednote:{n:'小紅書',u:'xhsdiscover://'},test:{n:L('a reels app','短片 App'),u:null}};
+function appName(k){return(APPS[k]||{n:L('this app','這個 App')}).n}
+const ACT={
+ bored:[["Boredom is a signal, not an emergency. What would make the next 5 minutes count?","悶，只是一個訊號，不是緊急事件。怎樣令接下來五分鐘更有意義？"],["Notice the thought: “I need something to do right now.” You can let it sit here without obeying it.","留意這個想法：「我現在要找點事做。」你可以讓它留在這裡，不必聽從它。"],["Stay for one breath. What can you see, hear and feel right now?","先留在當下一個呼吸。此刻你看到、聽到、感覺到甚麼？"]],
+ avoid:[["The task feels heavy. You don't have to finish it. Just start for 2 minutes.","那件事感覺很沉重？不用做完，只要開始兩分鐘。"],["Notice the thought “I'll do it later.” Thank your mind for trying to protect you, then take one small step.","留意「遲啲先做」這個想法。多謝你的大腦想保護你，然後踏出一小步。"],["Avoiding feels good for a minute. Moving toward what matters feels good for longer.","逃避只舒服一分鐘；走向重要的事，滿足感更長久。"]],
+ stress:[["The urge is a wave: it rises, peaks and passes. Breathe and ride it for 30 seconds.","衝動像海浪：升起、到頂、然後退去。呼吸，陪它浮 30 秒。"],["Make room for the stress. It's OK to feel it, and scrolling only hides it for a while.","給壓力一點空間，有這種感受很正常。滑片只能暫時把它蓋住。"],["Put a hand on your chest and say: “This is hard right now, and I can handle it.”","把手放在胸口，對自己說：「這一刻不容易，但我應付得來。」"]],
+ lonely:[["Wanting connection is human. Who could you message for real right now?","想與人連繫是人之常情。現在可以真正傳個訊息給誰？"],["Reels feel social but rarely are. One real message beats fifty videos.","短片看似熱鬧，卻很少帶來真正連繫。一個真實的訊息，勝過五十條影片。"],["Notice the feeling of missing someone. Let it point you toward who matters.","留意那份掛念，讓它指向對你重要的人。"]]
+};
+const NEXT={bored:['Stand up, stretch, then start on your goal for 2 minutes.','站起來伸展一下，然後花兩分鐘開始你的目標。'],avoid:['Open the task and work on it for just 2 minutes.','打開那件事，只做兩分鐘。'],stress:['Take 3 slow breaths, then one small step.','慢慢呼吸三次，然後踏出一小步。'],lonely:['Send one message to someone you care about.','傳一個訊息給你在乎的人。']};
+const REASONS=[['bored','😐','Bored','無聊'],['avoid','🫣','Avoiding a task','逃避一件事'],['stress','😣','Stressed or low','有壓力／心情差'],['lonely','🫂','Lonely','孤單'],['purp','🎯','On purpose (e.g. replying to someone)','有目的（例如回覆訊息）']];
+const SEGS=[['student','🎓','University student','大學生','Exams, assignments, late nights','考試、功課、夜瞓'],['early','💼','Early career (20s–30s)','初入職場（20–30 多歲）','Career growth, side projects, health','事業發展、副業、健康'],['mid','🏡','Mid-career or parent','中年職場／家長','Family time, deep work, sleep','家庭時間、專注工作、睡眠']];
+const GOALS={student:[['Finish my assignment','完成功課'],['Study for my exams','準備考試'],['Sleep before midnight','十二點前睡覺']],early:[['Grow my career skills','提升工作技能'],['Exercise more','多做運動'],['Build my side project','發展副業']],mid:[['Be present with my family','好好陪伴家人'],['Do deep, focused work','專注完成重要工作'],['Get better sleep','改善睡眠']]};
+const GOOD=['🫧','⭐','🍀','💎','🌸','🍊'];
+const GAMES=[['Focus Catch','專注接接樂'],['Reflex Dot','反應圓點']];
+const BS=[['spent a lot of time thinking about short videos or planning to watch them?','花很多時間想著短片，或計劃要看短片？'],['felt an urge to watch short videos more and more?','感到想看越來越多短片的衝動？'],['watched short videos to forget about personal problems?','為了忘記個人煩惱而看短片？'],['tried to cut down on short videos without success?','嘗試減少看短片，但沒有成功？'],['become restless or troubled if you couldn\'t watch short videos?','不能看短片時，感到坐立不安或煩躁？'],['watched short videos so much that it hurt your studies or work?','看短片太多，以致影響學業或工作？']];
+const BSO=[['Very rarely','很少'],['Rarely','少'],['Sometimes','有時'],['Often','經常'],['Very often','非常頻密']];
+const MW=[['I have difficulty maintaining focus on simple or repetitive work.','做簡單或重複的工作時，我難以保持專注。'],['While reading, I find I haven\'t been thinking about the text and must read it again.','閱讀時，我發現自己沒在想內容，要重新再讀。'],['I do things without paying full attention.','我做事時沒有全神貫注。'],['I find myself listening with one ear, thinking about something else at the same time.','我發現自己一邊聽，一邊想著其他事。'],['I mind-wander during lectures or presentations.','聽課或聽簡報時，我會走神。']];
+const MWO=[['Almost never','幾乎從不'],['Very rarely','很少'],['Somewhat rarely','頗少'],['Somewhat often','頗常'],['Very often','很常'],['Almost always','幾乎總是']];
+
+/* ========== router ========== */
+let tab='home',G=null,curQuit=null,cur=null,ob=0;
+function go(t){tab=t;closeModal();render();window.scrollTo(0,0)}
+function render(){document.body.classList.toggle('bed',isBed());if(!S.onboarded)return onb();({home:home,gym:gym,prog:prog,set:settings,guide:guide,about:about})[tab]()}
+function nav(){const it=[['home','🏠',L('Home','主頁')],['gym','🧠',L('Gym','專注健身')],['prog','📈',L('Progress','進度')],['set','⚙️',L('Settings','設定')]];return`<nav class="nav">${it.map(([k,i,n])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><span>${i}</span>${n}</button>`).join('')}</nav>`}
+function shell(h){app.innerHTML=`<main class="pg">${h}</main>`+nav()}
+const LOGO=`<svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--pri)"/><path d="M27 14a9 9 0 1 0 1.5 9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M28.5 8.5v6.5h-6.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="20" r="3" fill="#fff"/></svg>`;
+function header(){const l=lvl();return`<div class="top"><div class="brand">${LOGO}<span>Focus<b>Back</b></span></div><button class="chip" onclick="go('prog')">${LVE[l]} ${lvName(l)}</button></div>`}
+
+/* ========== onboarding ========== */
+function setLang(l){S.lang=l;save();APPS.test.n=L('a reels app','短片 App');render()}
+function onb(){[obWelcome,obSeg,obWhy,obMins,obBase][ob]()}
+function obProg(){return`<div class="prog"><i style="width:${(ob+1)*20}%"></i></div>`}
+function obWelcome(){app.innerHTML=`<div class="full"><div style="display:flex;justify-content:flex-end"><div class="seg"><button class="${S.lang==='en'?'on':''}" onclick="setLang('en')">English</button><button class="${S.lang==='zh'?'on':''}" onclick="setLang('zh')">繁體中文</button></div></div>
+<div class="grow" style="display:flex;flex-direction:column;justify-content:center">
+<div style="display:flex;align-items:center;gap:10px">${LOGO.replace('class="logo"','class="logo" style="width:52px;height:52px"')}<h1 style="margin:0">Focus<span style="color:var(--pri)">Back</span></h1></div>
+<p class="hero" style="margin-top:12px">${L('Scroll less without quitting. FocusBack puts a short, kind pause between you and the reels.','不用戒掉，只是少滑一點。FocusBack 在你和短片之間，放一個溫和的小暫停。')}</p>
+<div class="pill3"><div><b>⏸</b><span><strong>${L('Pause','暫停')}</strong><br><span class="mut sm">${L('5 seconds of breathing before the feed','開片前先呼吸五秒')}</span></span></div><div><b>🧭</b><span><strong>${L('Remember','記起')}</strong><br><span class="mut sm">${L('Your own goal, right when it matters','在關鍵時刻，記起你自己的目標')}</span></span></div><div><b>🎮</b><span><strong>${L('Choose','選擇')}</strong><br><span class="mut sm">${L('Play a 45-second focus game, go back to your goal, or open anyway','玩 45 秒專注遊戲、回到目標，或照樣打開')}</span></span></div></div>
+<p class="mut sm">${L('Everything stays on this phone. No account needed.','所有資料只留在這部手機，不需要帳戶。')}</p></div>
+<button class="btn pri" onclick="ob=1;render()">${L('Get started','開始')}</button></div>`}
+function obSeg(){app.innerHTML=`<div class="full">${obProg()}<h2>${L('Which describes you best?','哪一項最貼近你？')}</h2><p class="mut">${L('This tunes the goal ideas and messages.','用來調整目標建議和提示內容。')}</p>
+${SEGS.map(s=>`<button class="opt ${S.seg===s[0]?'sel':''}" onclick="S.seg='${s[0]}';save();ob=2;render()"><span class="e">${s[1]}</span><span>${L(s[2],s[3])}<small>${L(s[4],s[5])}</small></span></button>`).join('')}
+<div class="grow"></div><button class="link" onclick="ob=0;render()">${L('Back','返回')}</button></div>`}
+function obWhy(){app.innerHTML=`<div class="full">${obProg()}<h2>${L('What do you want more time for?','你想把時間留給甚麼？')}</h2><p class="mut">${L('This is your “why”. You\'ll see it every time you pause.','這是你的「為甚麼」。每次暫停時都會看到。')}</p>
+<input id="gi" maxlength="80" placeholder="${L('e.g. Finish my thesis','例如：完成論文')}" value="${esc(S.goal)}">
+<div class="chips">${GOALS[S.seg].map(g=>`<button onclick="$('#gi').value=this.textContent">${L(g[0],g[1])}</button>`).join('')}</div>
+<div class="grow"></div><button class="btn pri" onclick="obWhyNext()">${L('Continue','繼續')}</button><button class="link" onclick="ob=1;render()">${L('Back','返回')}</button></div>`}
+function obWhyNext(){const v=$('#gi').value.trim();if(!v){toast(L('Write a short goal first','先寫下一個簡短目標'));return}S.goal=v;save();ob=3;render()}
+function obMins(){app.innerHTML=`<div class="full">${obProg()}<h2>${L('When you start scrolling, how long does it usually last?','每次開始滑，通常會滑多久？')}</h2><p class="mut">${L('Your Time Bank adds this much each time you choose your goal instead.','每次你改為選擇目標，時間銀行就會加入這段時間。')}</p>
+<div class="chips">${[5,10,15,20,30].map(m=>`<button class="${S.mins===m?'sel':''}" onclick="S.mins=${m};save();render()">${m} ${L('min','分鐘')}</button>`).join('')}</div>
+<div class="grow"></div><button class="btn pri" onclick="ob=4;render()">${L('Continue','繼續')}</button><button class="link" onclick="ob=2;render()">${L('Back','返回')}</button></div>`}
+function obBase(){app.innerHTML=`<div class="full">${obProg()}<div class="big">🧪</div><h2>${L('Take your baseline','做一次基線檢測')}</h2>
+<p>${L('A 2.5-minute Attention Check (two quick tap games) plus 11 short questions. We\'ll compare your progress with this every week.','約 2.5 分鐘的專注檢測（兩個簡單點擊遊戲），加 11 條簡短問題。之後每星期會和這次比較。')}</p>
+<p class="note">${L('Based on validated tasks: the Psychomotor Vigilance Test and the Sustained Attention to Response Task, plus the Bergen addiction scale (adapted to short videos) and the Mind-Wandering Questionnaire.','根據已驗證的測試：精神運動警覺測試（PVT）、持續注意反應測試（SART），以及卑爾根成癮量表（改編為短片版）和走神問卷。')}</p>
+<div class="grow"></div><button class="btn pri" onclick="finishOnb(true)">${L('Start baseline now','現在開始')}</button><button class="btn gh" onclick="finishOnb(false)">${L('Later','稍後')}</button></div>`}
+function finishOnb(now){S.onboarded=true;S.streak.last=null;save();addXP(10);if(now){tab='gym';startCheck()}else{tab='home';render()}}
+
+/* ========== home ========== */
+function checkDue(){const t=S.tests[S.tests.length-1];return!t||dayDiff(t.date,today())>=7}
+function home(){const d=D(),l=lvl(),nx=LV[l+1],pc=nx?Math.round((S.xp-LV[l])/(nx-LV[l])*100):100,st=streakNow();refreshFrz();
+shell(`${header()}
+<div class="card"><div class="lbl">${L('My why','我的目標')}</div><div class="why">${esc(S.goal)}</div><button class="link" style="margin:0;padding:4px 0" onclick="go('set')">${L('Edit','修改')}</button></div>
+<div class="card bank"><div class="lbl" style="color:#fff;opacity:.85">${L('Time Bank','時間銀行')}</div><div class="big">${fmtMin(totalSaved())}</div><div style="opacity:.9">${L('reclaimed from scrolling','從滑片中取回')} · ${L('today','今日')} +${d.saved} ${L('min','分鐘')}</div></div>
+<div class="row"><div class="stat"><b>${d.opens}</b><span>${L('pauses today','今日暫停')}</span></div><div class="stat"><b>${d.back}</b><span>${L('back to goal','回到目標')}</span></div><div class="stat"><b>🔥 ${st}</b><span>${L('day streak','連續天數')} · ❄️${S.frz.left}</span></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between"><b>${LVE[l]} ${lvName(l)}</b><span class="mut sm">${S.xp} XP</span></div><div class="bar"><i style="width:${pc}%"></i></div><div class="mut sm">${nx?L(`${nx-S.xp} XP to ${LVN[l+1][0]}`,`再 ${nx-S.xp} XP 升到「${LVN[l+1][1]}」`):L('Top level reached!','已到最高等級！')}</div></div>
+${!S.setupDone?`<div class="card hl"><h3>📲 ${L('Connect your reels apps','連接你的短片 App')}</h3><p class="mut sm">${L('A one-time iPhone Shortcuts setup makes FocusBack appear whenever you open Instagram, TikTok or YouTube.','只需設定一次 iPhone「捷徑」，每當你打開 Instagram、TikTok 或 YouTube，FocusBack 就會出現。')}</p><button class="btn pri" onclick="go('guide')">${L('Set up (about 5 min)','開始設定（約 5 分鐘）')}</button></div>`:''}
+${checkDue()?`<div class="card"><h3>🧪 ${L('Attention Check is due','是時候做專注檢測了')}</h3><p class="mut sm">${L('2.5 minutes · see if your focus is improving','2.5 分鐘 · 看看你的專注力有沒有進步')}</p><button class="btn" onclick="tab='gym';startCheck()">${L('Start check','開始檢測')}</button></div>`:''}
+<button class="btn gh" onclick="startPause('test')">▶︎ ${L('Try a pause now','試一次暫停')}</button>
+${isBed()?`<p class="note">🌙 ${L('Bedtime mode is on: longer, calmer pauses until','睡眠模式開啟中：較長、較平靜的暫停，直到')} ${esc(S.bed.end)}.</p>`:''}`)}
+
+/* ========== pause → remind → choose ========== */
+function startPause(from){from=(from||'test').toLowerCase().replace(/[^a-z]/g,'');if(!APPS[from])from=from?from:'test';closeModal();document.body.classList.toggle('bed',isBed());
+ const d=D();d.opens++;save();let s=S.pause;if(d.opens>3)s=Math.min(20,s*2);const bed=isBed();if(bed)s=Math.max(s,15);
+ cur={from,game:false,reason:null,bed};
+ app.innerHTML=`<div class="full center"><span class="chip">${esc(appName(from))} · ${L('pause','暫停')} #${d.opens} ${L('today','（今日）')}</span>
+ <div class="ring"><div id="bc" class="bcirc"></div><div id="bt" class="btxt"></div></div><div id="cd" class="cd"></div>
+ <p class="mut" style="max-width:300px">${bed?L('It\'s late. Let\'s slow down together.','夜了，一起慢下來。'):d.opens>3?L('You\'ve opened reels a few times today. A slightly longer breath this time.','今日已經打開了幾次，這次呼吸久一點。'):L('Just breathe. Nothing else to do.','只需要呼吸，其他甚麼都不用做。')}</p></div>`;
+ let left=s,ph=0;const bc=$('#bc'),bt=$('#bt'),cd=$('#cd');
+ function phase(){const inh=ph%2===0;bc.classList.toggle('in',inh);bt.textContent=inh?L('Breathe in','吸氣'):L('Breathe out','呼氣');ph++}
+ requestAnimationFrame(()=>requestAnimationFrame(phase));const pi=setInterval(phase,2500);
+ cd.textContent=left+'s';const ci=setInterval(()=>{left--;cd.textContent=left>0?left+'s':'';if(left<=0){clearInterval(ci);clearInterval(pi);reasonScr()}},1000)}
+function reasonScr(){app.innerHTML=`<div class="full"><div class="grow" style="max-height:8vh"></div><h2>${L('Why are you opening','你為甚麼想打開')} ${esc(appName(cur.from))}${L('?','？')}</h2><p class="mut">${L('No wrong answer. Just notice.','沒有錯誤答案，只是覺察一下。')}</p>
+ ${REASONS.map(r=>`<button class="opt" onclick="pickReason('${r[0]}')"><span class="e">${r[1]}</span><span>${L(r[2],r[3])}</span></button>`).join('')}</div>`}
+function pickReason(r){S.reasons++;if(S.reasons>=10)badge('honest');if(r==='purp'){pass('purp');return}const d=D();d.rs[r]=(d.rs[r]||0)+1;cur.reason=r;cur.line=pick(ACT[r]);save();remind()}
+function remind(){const d=D(),g=S.gi%2;curQuit=remind;
+ app.innerHTML=`<div class="full"><div class="card" style="margin-top:0"><div class="lbl">${L('Your why','你的目標')}</div><div class="why">${esc(S.goal)}</div><p class="mut" style="margin-bottom:0">${L('Does opening this move you toward that, or away?','打開它，會令你更接近，還是更遠離這個目標？')}</p></div>
+ <div class="act">💬 ${L(cur.line[0],cur.line[1])}</div>
+ ${cur.bed?`<div class="act" style="background:var(--pri2)">🌙 ${L('It\'s late. Sleep is the best attention training there is.','夜了。睡眠是最好的專注力訓練。')}</div>`:''}
+ <p class="mut sm" style="text-align:center">${L('Today','今日')}: ${L('pause','暫停')} #${d.opens} · ⏳ ${d.saved} ${L('min reclaimed','分鐘已取回')}</p>
+ <div class="grow"></div>
+ <button class="btn pri" onclick="playLoop()">🎮 ${L('Play','玩')} ${L(GAMES[g][0],GAMES[g][1])} · 45s <small>+5 XP</small></button>
+ <button class="btn ok" onclick="backGoal()">✅ ${L('Back to my goal','回到我的目標')} <small>+10 XP</small></button>
+ <button class="link" onclick="pass('any')">${L('Open','照樣打開')} ${esc(appName(cur.from))}${L(' anyway','')}</button></div>`}
+function playLoop(){const g=S.gi%2;S.gi++;save();curQuit=remind;const ctx={done:res=>afterGame(res,'loop')};g?runReflex(ctx):runCatch(ctx)}
+function backGoal(){const d=D();d.back++;d.saved+=S.mins;let xp=10+(cur&&cur.game?5:0);const bonus=Math.random()<.2;if(bonus)xp*=2;addXP(xp);markGood();
+ if(!S.badges.first)badge('first');if(d.back>=10)badge('ten');if(isBed())badge('owl');if(totalSaved()>=300)badge('hr5');save();confetti(70);snd('win');
+ const nx=cur&&cur.bed?['Put the phone face-down and let your mind wind down.','把手機反轉放下，讓自己慢慢放鬆。']:(NEXT[cur&&cur.reason]||NEXT.bored);
+ app.innerHTML=`<div class="full center"><div class="big">🎉</div><h1>${L('You chose your goal','你選擇了你的目標')}</h1>
+ <p class="score" style="color:var(--pri)">+${S.mins} ${L('min','分鐘')}</p><p class="mut">${L('added to your Time Bank','已存入時間銀行')} · +${xp} XP</p>
+ ${bonus?`<p class="chip" style="background:var(--gold);color:#fff">✨ ${L('Lucky bonus: double XP!','幸運獎賞：雙倍 XP！')}</p>`:''}
+ <div class="card" style="text-align:left;width:100%"><div class="lbl">${L('Your next 2 minutes','接下來的兩分鐘')}</div><p style="font-weight:600">${L(nx[0],nx[1])}</p><p class="mut sm">🧭 ${esc(S.goal)}</p></div>
+ <button class="btn pri" onclick="cur=null;go('home')">${L('Done','完成')}</button></div>`}
+async function pass(kind){const d=D();if(kind==='any')d.any++;else{d.purp++;addXP(2)}save();
+ try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText('FBPASS');else fbCopy('FBPASS')}catch(e){fbCopy('FBPASS')}
+ const a=APPS[cur.from],nm=appName(cur.from);
+ app.innerHTML=`<div class="full center"><div class="big">${kind==='any'?'👌':'🎯'}</div><h2>${kind==='any'?L('Your choice. That\'s OK.','這是你的選擇，沒問題。'):L('Go ahead, you have a purpose.','去吧，你有明確目的。')}</h2>
+ <p class="mut" style="max-width:320px">${kind==='any'?L('Notice how you feel when you finish. The next pause is another chance.','看完後，留意一下自己的感受。下一次暫停，又是一次新機會。'):L('Do what you came for, then come back to your goal.','做完要做的事，就回到你的目標。')}</p>
+ ${a&&a.u?`<p class="mut sm">${L('Opening','正在打開')} ${esc(nm)}… ${L('If it doesn\'t open, switch back to it.','如果沒有自動打開，請切換回該 App。')}</p>`:`<p class="note">${L('Test mode: in real use this opens the app.','測試模式：實際使用時會打開該 App。')}</p>`}
+ <button class="btn gh" onclick="cur=null;go('home')">${L('Home','主頁')}</button></div>`;
+ if(a&&a.u)setTimeout(()=>{location.href=a.u},250)}
+
+/* ========== games ========== */
+function gameHead(title,score){return`<div class="ghead"><button class="x" onclick="quitGame()" aria-label="close">✕</button><div class="gt">${title}</div><div id="gs" class="gsc">${score==null?'':score}</div></div><div class="tbar"><i id="tb"></i></div>`}
+function quitGame(){if(G){G.stop();G=null}(curQuit||render)()}
+function runCatch(ctx){const DUR=45000,R=rng(seedOf('catch'+today()));const sched=[];let t=700;
+ while(t<DUR-1600){const p=t/DUR,ph=R()<.22;sched.push({t,x:4+R()*74,ph,e:ph?'📱':GOOD[Math.floor(R()*GOOD.length)],fall:3300-1300*p});t+=740-360*p+R()*170}
+ app.innerHTML=`<div class="game">${gameHead(L('Focus Catch','專注接接樂')+' #'+dailyNo(),0)}<div class="hint">${L('Tap everything except','全部都按，除了')} 📱</div><div id="ga" class="ga"><div id="gc" class="combo"></div></div></div>`;
+ const ga=$('#ga'),H=ga.clientHeight,gs=$('#gs'),gc=$('#gc'),tb=$('#tb');let score=0,combo=0,maxC=0,hits=0,ph=0,spawned=0,live=[],i=0;
+ const segs=Array.from({length:9},()=>({g:0,h:0,p:0}));const t0=performance.now();
+ function hit(o,ev){ev.preventDefault();ev.stopPropagation();if(o.done||!G)return;o.done=true;const s=segs[o.sg];
+  if(o.ph){score=Math.max(0,score-15);combo=0;ph++;s.p++;o.el.classList.add('bad');ga.classList.add('shake');setTimeout(()=>ga.classList.remove('shake'),300);snd('bad');setTimeout(()=>o.el.remove(),350)}
+  else{combo++;maxC=Math.max(maxC,combo);score+=10+Math.min(combo,20);hits++;s.h++;o.el.classList.add('pop');snd('tick');setTimeout(()=>o.el.remove(),220)}
+  gs.textContent=score;gc.textContent=combo>2?'🔥x'+combo:''}
+ function loop(now){if(!G)return;const tm=now-t0;
+  while(i<sched.length&&sched[i].t<=tm){const s=sched[i++];const el=document.createElement('button');el.className='it';el.textContent=s.e;el.style.left=s.x+'%';el.style.transform='translateY(-62px)';
+   const o={el,ph:s.ph,t:tm,fall:s.fall,sg:Math.min(8,Math.floor(s.t/5000)),done:false};if(!s.ph){spawned++;segs[o.sg].g++}
+   el.addEventListener('pointerdown',e=>hit(o,e));ga.appendChild(el);live.push(o)}
+  for(const o of live){if(o.done)continue;const p=(tm-o.t)/o.fall;if(p>=1){o.done=true;o.el.remove();if(!o.ph){combo=0;gc.textContent=''}}else o.el.style.transform=`translateY(${p*(H+62)-62}px)`}
+  live=live.filter(o=>!o.done);tb.style.width=Math.max(0,100-tm/DUR*100)+'%';
+  if(tm>=DUR){end();return}G.raf=requestAnimationFrame(loop)}
+ G={raf:0,stop(){cancelAnimationFrame(G&&G.raf)}};G.raf=requestAnimationFrame(loop);
+ function end(){G=null;const acc=spawned?hits/spawned:0;const grid=segs.map(s=>s.p?'🟥':s.g&&s.h/s.g>=.8?'🟩':s.h?'🟨':'⬜').join('');ctx.done({game:'catch',score,acc,ph,maxC,grid})}}
+function runReflex(ctx){const DUR=45000;
+ app.innerHTML=`<div class="game">${gameHead(L('Reflex Dot','反應圓點'),0)}<div class="hint">${L('Tap anywhere the moment the dot appears','圓點一出現，立即按畫面任何位置')}</div><div id="ga" class="ga"><div id="msg" class="rmsg">${L('Wait for it…','等一等…')}</div><div id="dot" class="dot"></div></div></div>`;
+ const ga=$('#ga'),dot=$('#dot'),msg=$('#msg'),gs=$('#gs'),tb=$('#tb');let st='wait',ts=0,rts=[],fs=0,score=0,to=null;const t0=performance.now();
+ function arm(){st='wait';dot.style.display='none';to=setTimeout(show,1200+Math.random()*2300)}
+ function show(){if(!G)return;st='show';dot.style.left=(14+Math.random()*72)+'%';dot.style.top=(14+Math.random()*66)+'%';dot.style.display='block';ts=performance.now();msg.textContent=''}
+ ga.addEventListener('pointerdown',e=>{e.preventDefault();if(!G)return;const now=performance.now();
+  if(st==='show'){const rt=Math.round(now-ts);rts.push(rt);score+=Math.max(1,Math.round((600-rt)/5));msg.innerHTML=`<b>${rt}</b> ms`;gs.textContent=score;snd('tick');arm()}
+  else{clearTimeout(to);fs++;score=Math.max(0,score-10);gs.textContent=score;msg.textContent=L('Too early! Wait for the dot…','太早了！等圓點出現…');ga.classList.add('shake');setTimeout(()=>ga.classList.remove('shake'),300);snd('bad');arm()}});
+ const iv=setInterval(()=>{const tm=performance.now()-t0;tb.style.width=Math.max(0,100-tm/DUR*100)+'%';if(tm>=DUR)end()},100);
+ G={stop(){clearInterval(iv);clearTimeout(to)}};arm();
+ function end(){if(!G)return;G.stop();G=null;const avg=rts.length?Math.round(rts.reduce((a,b)=>a+b,0)/rts.length):0;ctx.done({game:'reflex',score,avg,best:rts.length?Math.min(...rts):0,n:rts.length,fs})}}
+function afterGame(res,mode){const d=D();d.games++;if(mode==='loop'&&cur)cur.game=true;addXP(5);markGood();let pb=false;
+ if(res.game==='catch'){if(res.score>S.best.catch){pb=S.best.catch>0;S.best.catch=res.score}if(res.acc>=.8&&res.ph===0)badge('clean')}
+ else{if(res.avg&&(!S.best.rt||res.avg<S.best.rt)){pb=!!S.best.rt;S.best.rt=res.avg}if(res.avg&&res.avg<250&&res.n>=5)badge('fast')}
+ save();snd('win');if(pb)confetti(50);
+ const shareTxt=res.game==='catch'?`FocusBack ${L('Focus Catch','專注接接樂')} #${dailyNo()} 🎯 ${Math.round(res.acc*100)}% · 🔥x${res.maxC}\n${res.grid}`:`FocusBack ${L('Reflex Dot','反應圓點')} ⚡ ${L('avg','平均')} ${res.avg} ms · ${L('best','最快')} ${res.best} ms`;
+ window._share=shareTxt;
+ const body=res.game==='catch'?`<div class="score">${res.score}</div><div class="grid">${res.grid}</div><div class="card" style="width:100%;text-align:left"><div class="kv"><span>${L('Caught','接中')}</span><b>${Math.round(res.acc*100)}%</b></div><div class="kv"><span>${L('Phones tapped','誤按手機')}</span><b>${res.ph}</b></div><div class="kv"><span>${L('Best combo','最高連擊')}</span><b>🔥x${res.maxC}</b></div></div>`
+ :`<div class="score">${res.avg||'–'}<span style="font-size:20px"> ms</span></div><p class="mut">${L('average reaction','平均反應時間')}</p><div class="card" style="width:100%;text-align:left"><div class="kv"><span>${L('Fastest','最快')}</span><b>${res.best||'–'} ms</b></div><div class="kv"><span>${L('Dots caught','接中圓點')}</span><b>${res.n}</b></div><div class="kv"><span>${L('Too early','太早按')}</span><b>${res.fs}</b></div><div class="kv"><span>${L('Points','分數')}</span><b>${res.score}</b></div></div>`;
+ app.innerHTML=`<div class="full center"><div class="lbl">${res.game==='catch'?L('Focus Catch','專注接接樂')+' #'+dailyNo():L('Reflex Dot','反應圓點')}</div>${pb?`<p class="chip" style="background:var(--gold);color:#fff">🏅 ${L('New personal best!','打破個人紀錄！')}</p>`:''}${body}
+ <button class="btn gh" onclick="share(window._share)">📤 ${L('Share result','分享成績')}</button><div class="grow"></div>
+ ${mode==='loop'?`<button class="btn ok" onclick="backGoal()">✅ ${L('Back to my goal','回到我的目標')} <small>+15 XP</small></button><button class="link" onclick="pass('any')">${L('Open','照樣打開')} ${esc(appName(cur.from))}${L(' anyway','')}</button>`
+ :`<button class="btn pri" onclick="practice(${res.game==='catch'?0:1})">${L('Play again','再玩一次')}</button><button class="link" onclick="go('gym')">${L('Done','完成')}</button>`}</div>`}
+function practice(g){curQuit=()=>go('gym');const ctx={done:r=>afterGame(r,'gym')};g?runReflex(ctx):runCatch(ctx)}
+
+/* ========== attention check (PVT-style + SART-style) ========== */
+function startCheck(){curQuit=()=>go('gym');closeModal();
+ app.innerHTML=`<div class="full"><div class="lbl">${L('Attention Check','專注檢測')}</div><h2>${L('Part A · Reflex (60 s)','A 部分 · 反應（60 秒）')}</h2>
+ <p>${L('A counter will start running at random moments. Tap the screen as fast as you can when it starts. Don\'t tap before it appears.','計時數字會在隨機時間開始跳動。一開始跳動，就盡快按畫面。數字出現前不要按。')}</p>
+ <p class="note">${L('Measures vigilant attention. Based on the Psychomotor Vigilance Test (Basner & Dinges) and its validated smartphone versions.','量度持續警覺。根據精神運動警覺測試（Basner 與 Dinges）及其已驗證的手機版本。')}</p>
+ <p class="mut sm">${L('Tip: sit comfortably, hold the phone in one hand and tap with your thumb.','提示：坐好，一隻手拿手機，用拇指按。')}</p>
+ <div class="grow"></div><button class="btn pri" onclick="runPVT(partB)">${L('Start Part A','開始 A 部分')}</button><button class="link" onclick="go('gym')">${L('Cancel','取消')}</button></div>`}
+function runPVT(done){const DUR=60000;
+ app.innerHTML=`<div class="game">${gameHead(L('Part A · Reflex','A 部分 · 反應'))}<div class="hint">${L('Tap as soon as the counter starts','數字一開始跳動就立即按')}</div><div id="ga" class="ga cgrid"><div id="ctr" class="ctr"></div></div></div>`;
+ let st='wait',ts=0,to=null,raf=0,rts=[],fs=0;const ga=$('#ga'),ctr=$('#ctr'),tb=$('#tb');const t0=performance.now();
+ function arm(){st='wait';to=setTimeout(show,2000+Math.random()*3000)}
+ function show(){if(!G)return;st='show';ts=performance.now();ctr.classList.add('on');tick()}
+ function tick(){if(st!=='show')return;ctr.textContent=Math.round(performance.now()-ts);raf=requestAnimationFrame(tick)}
+ ga.addEventListener('pointerdown',e=>{e.preventDefault();if(!G)return;const now=performance.now();
+  if(st==='show'){const rt=now-ts;st='fb';cancelAnimationFrame(raf);ctr.textContent=Math.round(rt);if(rt<100)fs++;else rts.push(rt);setTimeout(()=>{ctr.classList.remove('on');ctr.textContent='';if(G)arm()},800)}
+  else if(st==='wait'){fs++;clearTimeout(to);ctr.textContent=L('Too early','太早');setTimeout(()=>{if(st==='wait')ctr.textContent=''},600);arm()}});
+ const iv=setInterval(()=>{const tm=performance.now()-t0;tb.style.width=Math.max(0,100-tm/DUR*100)+'%';if((tm>=DUR&&st!=='show')||tm>=DUR+4000)end()},100);
+ G={stop(){clearInterval(iv);clearTimeout(to);cancelAnimationFrame(raf)}};arm();
+ function end(){if(!G)return;G.stop();G=null;const s=rts.slice().sort((a,b)=>a-b);const med=s.length?Math.round(s.length%2?s[(s.length-1)/2]:(s[s.length/2-1]+s[s.length/2])/2):0;
+  done({med,lapses:rts.filter(r=>r>=355).length,fs,n:rts.length})}}
+function partB(a){window._pvt=a;
+ app.innerHTML=`<div class="full"><div class="lbl">${L('Attention Check','專注檢測')}</div><h2>${L('Part B · Focus (90 s)','B 部分 · 專注（90 秒）')}</h2>
+ <p>${L('Numbers 1–9 flash one at a time. Tap the screen for every number <b>except 3</b>. When you see a 3, don\'t tap.','數字 1–9 會逐個閃出。每個數字都要按畫面，<b>除了 3</b>。見到 3 就不要按。')}</p>
+ <div style="text-align:center;font-size:56px;font-weight:800;margin:10px 0">7 ✅ &nbsp; <span style="color:var(--acc)">3 ✋</span></div>
+ <p class="note">${L('Measures response inhibition and sustained attention. Based on the Sustained Attention to Response Task (Robertson et al., 1997), validated on smartphones.','量度反應抑制及持續專注。根據持續注意反應測試（Robertson 等，1997），已在手機上驗證。')}</p>
+ <div class="grow"></div><button class="btn pri" onclick="runSART(finishCheck)">${L('Start Part B','開始 B 部分')}</button><button class="link" onclick="go('gym')">${L('Cancel','取消')}</button></div>`}
+function runSART(done){const R=rng(seedOf('sart'+today()+S.tests.length));const seq=[];for(let k=1;k<=9;k++)for(let j=0;j<9;j++)seq.push(k);
+ for(let i=seq.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[seq[i],seq[j]]=[seq[j],seq[i]]}
+ const sizes=[48,72,94,100,120],ON=250,MASK=900;
+ app.innerHTML=`<div class="game">${gameHead(L('Part B · Focus','B 部分 · 專注'))}<div class="hint">${L('Tap for every number except 3','每個數字都按，除了 3')}</div><div id="ga" class="ga cgrid"><div id="stim"></div></div></div>`;
+ const ga=$('#ga'),stim=$('#stim'),tb=$('#tb');let i=-1,on=0,resp=false,to1=null,to2=null;const tr=[];
+ function next(){if(!G)return;if(i>=0)tr.push({d:seq[i],tap:resp,rt:resp?tr._rt:null});i++;if(i>=seq.length){end();return}resp=false;tr._rt=null;on=performance.now();
+  stim.innerHTML=`<div class="dig" style="font-size:${sizes[Math.floor(R()*sizes.length)]}px">${seq[i]}</div>`;tb.style.width=(100-i/seq.length*100)+'%';
+  to1=setTimeout(()=>{if(G)stim.innerHTML='<div class="mask"></div>'},ON);to2=setTimeout(next,ON+MASK)}
+ ga.addEventListener('pointerdown',e=>{e.preventDefault();if(!G||i<0||resp)return;resp=true;tr._rt=performance.now()-on;ga.style.background='var(--pri2)';setTimeout(()=>ga.style.background='',90)});
+ G={stop(){clearTimeout(to1);clearTimeout(to2)}};setTimeout(next,600);
+ function end(){G=null;const no=tr.filter(t=>t.d===3),go_=tr.filter(t=>t.d!==3);const com=no.filter(t=>t.tap).length/Math.max(1,no.length);const om=go_.filter(t=>!t.tap).length/Math.max(1,go_.length);
+  const r=go_.filter(t=>t.tap&&t.rt>100).map(t=>t.rt);const m=r.length?r.reduce((a,b)=>a+b,0)/r.length:0;const sd=r.length>1?Math.sqrt(r.reduce((a,b)=>a+(b-m)*(b-m),0)/(r.length-1)):0;
+  done({com,om,cv:m?sd/m:0,mrt:Math.round(m)})}}
+function focusScore(a,b){const rx=Math.max(0,Math.min(100,100*(1-(a.med-220)/280))-5*a.lapses-2*a.fs);const inh=100*(1-b.com)*.7+100*(1-b.om)*.3;return Math.max(0,Math.min(100,Math.round(.45*(a.med?rx:0)+.55*inh)))}
+function finishCheck(b){const a=window._pvt||{med:0,lapses:0,fs:0};const rec={date:today(),med:a.med,lapses:a.lapses,fs:a.fs,com:Math.round(b.com*100),om:Math.round(b.om*100),cv:Math.round(b.cv*100)/100,score:focusScore(a,b)};
+ S.tests.push(rec);save();addXP(30);markGood();badge('check');if(S.tests.length>1&&rec.score-S.tests[0].score>=5)badge('up');
+ if(surveyDue())survey(()=>checkResult(rec));else checkResult(rec)}
+function checkResult(rec){const base=S.tests[0],first=S.tests.length===1,dl=rec.score-base.score;confetti(60);snd('win');
+ app.innerHTML=`<div class="full"><div class="lbl">${L('Attention Check','專注檢測')} · ${rec.date}</div><h2>${L('Focus Score','專注分數')}</h2>
+ <div class="score" style="color:var(--pri)">${rec.score}<span style="font-size:20px;color:var(--mut)"> /100</span></div>
+ <p class="mut">${first?L('This is your baseline. Check again in a week.','這是你的基線。一星期後再檢測。'):(dl>=0?'▲ ':'▼ ')+Math.abs(dl)+L(' vs your baseline',' （與基線比較）')}</p>
+ <div class="card"><div class="kv"><span>${L('Median reaction (Part A)','反應時間中位數（A）')}</span><b>${rec.med||'–'} ms</b></div><div class="kv"><span>${L('Lapses ≥355 ms','走神次數（≥355 毫秒）')}</span><b>${rec.lapses}</b></div><div class="kv"><span>${L('Taps on 3 (Part B)','誤按 3（B）')}</span><b>${rec.com}%</b></div><div class="kv"><span>${L('Missed numbers','漏按數字')}</span><b>${rec.om}%</b></div></div>
+ ${lastSurvey()?surveyCard():''}
+ <p class="note">${L('Your score compares you with yourself. Sleep, stress and time of day affect it, so look at the trend over weeks. This is not a diagnosis.','分數只和你自己比較。睡眠、壓力和時段都會影響結果，請看幾星期的趨勢。這不是診斷。')}</p>
+ <div class="grow"></div><button class="btn pri" onclick="go(S.setupDone?'gym':'home')">${L('Done','完成')}</button></div>`}
+
+/* ========== questionnaires (BSMAS adapted + MWQ) ========== */
+function lastSurvey(){return S.surveys[S.surveys.length-1]}
+function surveyDue(){const s=lastSurvey();return!s||dayDiff(s.date,today())>=14}
+function survey(next){const items=[...BS.map(q=>({q,o:BSO,k:'b'})),...MW.map(q=>({q,o:MWO,k:'m'}))];const ans=[];let i=0;
+ function show(){const it=items[i];app.innerHTML=`<div class="full"><div class="prog"><i style="width:${i/items.length*100}%"></i></div><div class="lbl">${it.k==='b'?L('In the past two weeks, how often have you…','過去兩星期，你有多經常…'):L('How often does this happen to you?','這情況在你身上有多經常發生？')}</div>
+  <h2 style="margin:10px 0 16px">${L(it.q[0],it.q[1])}</h2>${it.o.map((o,j)=>`<button class="opt" data-v="${j+1}"><span>${L(o[0],o[1])}</span></button>`).join('')}<div class="grow"></div><p class="mut sm">${i+1} / ${items.length}</p></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ans[i]=+b.dataset.v;i++;if(i<items.length)show();else fin()})}
+ function fin(){const b=ans.slice(0,6).reduce((x,y)=>x+y,0),m=ans.slice(6).reduce((x,y)=>x+y,0);S.surveys.push({date:today(),b,m});save();addXP(10);next()}
+ show()}
+function surveyCard(){const s=lastSurvey(),f=S.surveys[0];return`<div class="card"><div class="kv"><span>${L('Short-video reliance (6–30)','短片依賴（6–30）')}</span><b>${s.b}${S.surveys.length>1?` <span class="mut sm">(${s.b-f.b>=0?'+':''}${s.b-f.b})</span>`:''}</b></div><div class="kv"><span>${L('Mind-wandering (5–30)','走神程度（5–30）')}</span><b>${s.m}${S.surveys.length>1?` <span class="mut sm">(${s.m-f.m>=0?'+':''}${s.m-f.m})</span>`:''}</b></div>
+ <p class="mut sm">${L('Lower is better for both. On the original Bergen scale, scores above 19 have been used as a research cut-off for problematic use (Bányai et al., 2017).','兩項都是越低越好。原版卑爾根量表在研究中曾以 19 分以上作為問題使用的分界（Bányai 等，2017）。')}</p></div>`}
+
+/* ========== gym ========== */
+function gym(){const t=S.tests[S.tests.length-1];
+shell(`${header()}<h2>${L('Attention Gym','專注健身室')}</h2>
+<div class="card ${checkDue()?'hl':''}"><h3>🧪 ${L('Weekly Attention Check','每週專注檢測')}</h3><p class="mut sm">${L('2.5 min: Reflex (PVT-style) + Focus (SART-style)','2.5 分鐘：反應（PVT）＋專注（SART）')}${surveyDue()?L(' + 11 questions',' ＋ 11 條問題'):''}</p>
+${t?`<p>${L('Last score','上次分數')}: <b>${t.score}</b> · ${t.date}${checkDue()?'':` · <span class="mut">${L('next in','下次：')} ${7-dayDiff(t.date,today())} ${L('days','天後')}</span>`}</p>`:''}
+<button class="btn ${checkDue()?'pri':''}" onclick="startCheck()">${checkDue()?L('Start check','開始檢測'):L('Check again anyway','照樣再檢測')}</button></div>
+<div class="card"><h3>🎯 ${L('Focus Catch','專注接接樂')} #${dailyNo()}</h3><p class="mut sm">${L('Today\'s challenge: everyone plays the same sequence. Trains response inhibition.','今日挑戰：所有人玩同一組次序。訓練反應抑制。')}</p><p class="sm">${L('Your best','你的最佳')}: <b>${S.best.catch||'–'}</b></p><button class="btn" onclick="practice(0)">${L('Play 45 s','玩 45 秒')}</button></div>
+<div class="card"><h3>⚡ ${L('Reflex Dot','反應圓點')}</h3><p class="mut sm">${L('Catch the dot as fast as you can. Trains alertness.','盡快接住圓點。訓練警覺性。')}</p><p class="sm">${L('Your best average','你的最佳平均')}: <b>${S.best.rt?S.best.rt+' ms':'–'}</b></p><button class="btn" onclick="practice(1)">${L('Play 45 s','玩 45 秒')}</button></div>
+<button class="link" onclick="go('about')">${L('The science behind FocusBack','FocusBack 背後的研究')}</button>`)}
+
+/* ========== progress ========== */
+function last7(){const o={saved:0,back:0,opens:0,any:0,games:0,days:[]};for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const key=today(d),x=S.days[key]||{opens:0,back:0,any:0,games:0,saved:0};o.saved+=x.saved;o.back+=x.back;o.opens+=x.opens;o.any+=x.any;o.games+=x.games;o.days.push({key,back:x.back,opens:x.opens,dow:d.toLocaleDateString(S.lang==='zh'?'zh-HK':'en',{weekday:'narrow'})})}return o}
+function chart(){const T=S.tests.slice(-8);if(!T.length)return`<p class="mut sm">${L('Take your first Attention Check to see your trend.','完成第一次專注檢測，就能看到趨勢。')}</p>`;
+ const W=320,H=120,px=i=>T.length===1?W/2:20+i*(W-40)/(T.length-1),py=v=>H-14-(v/100)*(H-30);const by=py(S.tests[0].score);
+ return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><line x1="10" x2="${W-10}" y1="${by}" y2="${by}" stroke="var(--mut)" stroke-dasharray="4 4" opacity=".6"/><text x="${W-10}" y="${by-5}" text-anchor="end" font-size="10" fill="var(--mut)">${L('baseline','基線')}</text>
+ <polyline fill="none" stroke="var(--pri)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${T.map((t,i)=>px(i)+','+py(t.score)).join(' ')}"/>${T.map((t,i)=>`<circle cx="${px(i)}" cy="${py(t.score)}" r="5" fill="var(--pri)"/><text x="${px(i)}" y="${py(t.score)-10}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${t.score}</text>`).join('')}</svg>`}
+function prog(){const w=last7(),mx=Math.max(1,...w.days.map(d=>Math.max(d.back,d.opens))),l=lvl();
+ const txt=L(`My FocusBack week: ⏳ ${fmtMin(w.saved)} reclaimed from scrolling · ✅ back to my goal ${w.back} times · 🔥 ${streakNow()}-day streak · ${LVE[l]} ${lvName(l)}`,`我的 FocusBack 一週：⏳ 從滑片取回 ${fmtMin(w.saved)} · ✅ ${w.back} 次回到目標 · 🔥 連續 ${streakNow()} 天 · ${LVE[l]} ${lvName(l)}`);window._share=txt;
+ shell(`${header()}<h2>${L('Progress','進度')}</h2>
+ <div class="card bank"><div class="lbl" style="color:#fff;opacity:.85">${L('This week','本週')}</div><div class="big">${fmtMin(w.saved)}</div><div style="opacity:.9">${L('reclaimed','已取回')} · ✅ ${w.back} · ⏸ ${w.opens} · 🎮 ${w.games}</div>
+ <div class="wk">${w.days.map(d=>`<div><i style="height:${Math.round(d.back/mx*64)}px;background:#fff"></i><i style="height:${Math.round(Math.max(0,d.opens-d.back)/mx*64)}px;background:rgba(255,255,255,.35);margin-top:-3px"></i><span style="color:#fff;opacity:.85">${d.dow}</span></div>`).join('')}</div>
+ <p class="sm" style="opacity:.85;margin:6px 0 0">${L('Solid: back to goal · faded: other pauses','實色：回到目標 · 淡色：其他暫停')}</p>
+ <button class="btn" style="background:#fff;color:var(--pri);margin-bottom:0" onclick="share(window._share)">📤 ${L('Share my week','分享我的一週')}</button></div>
+ <div class="card"><h3>${L('Focus Score','專注分數')}</h3>${chart()}</div>
+ ${lastSurvey()?`<div class="card"><h3>${L('Self-report','自我評估')}</h3>${surveyCard().replace('<div class="card">','<div>')}</div>`:''}
+ <div class="card"><h3>${L('Badges','徽章')} · ${Object.keys(S.badges).length}/${Object.keys(BD).length}</h3><div class="badges">${Object.entries(BD).map(([k,b])=>`<div class="bdg ${S.badges[k]?'':'off'}" onclick="toast('${esc(L(b[3],b[4]).replace(/'/g,'’'))}')"><span class="e">${b[0]}</span>${L(b[1],b[2])}</div>`).join('')}</div></div>
+ <div class="card"><h3>${L('Levels','等級')}</h3>${LVN.map((n,i)=>`<div class="lv ${i<=l?'on':''} ${i===l?'cur':''}"><i></i>${LVE[i]} ${L(n[0],n[1])}<span class="mut sm" style="margin-left:auto">${LV[i]} XP</span></div>`).join('')}</div>`)}
+
+/* ========== settings ========== */
+function settings(){shell(`${header()}<h2>${L('Settings','設定')}</h2>
+<div class="card">
+<div class="set"><span>${L('Language','語言')}</span><div class="seg"><button class="${S.lang==='en'?'on':''}" onclick="setLang('en')">EN</button><button class="${S.lang==='zh'?'on':''}" onclick="setLang('zh')">繁中</button></div></div>
+<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="margin-bottom:6px">${L('My why','我的目標')}</div><input id="sg" maxlength="80" value="${esc(S.goal)}" onchange="if(this.value.trim()){S.goal=this.value.trim();save();toast(L('Saved','已儲存'))}"></div>
+<div class="set"><span>${L('I am a…','我是…')}</span><select style="width:auto" onchange="S.seg=this.value;save()">${SEGS.map(s=>`<option value="${s[0]}" ${S.seg===s[0]?'selected':''}>${L(s[2],s[3])}</option>`).join('')}</select></div>
+<div class="set"><span>${L('Minutes per scroll session','每次滑片分鐘數')}</span><select style="width:auto" onchange="S.mins=+this.value;save()">${[5,10,15,20,30].map(m=>`<option ${S.mins===m?'selected':''}>${m}</option>`).join('')}</select></div>
+<div class="set"><span>${L('Pause length (seconds)','暫停長度（秒）')}<br><span class="mut sm">${L('Doubles after 3 opens a day','每天第 4 次起加倍')}</span></span><select style="width:auto" onchange="S.pause=+this.value;save()">${[3,5,8,10,15].map(m=>`<option ${S.pause===m?'selected':''}>${m}</option>`).join('')}</select></div>
+</div>
+<div class="card"><div class="set"><span>🌙 ${L('Bedtime mode','睡眠模式')}<br><span class="mut sm">${L('15-second pause, calmer screens','15 秒暫停，較平靜的畫面')}</span></span><button class="sw ${S.bed.on?'on':''}" onclick="S.bed.on=!S.bed.on;save();render()" aria-label="bedtime"></button></div>
+${S.bed.on?`<div class="row" style="padding:10px 0"><label class="sm">${L('From','由')}<input type="time" value="${S.bed.start}" onchange="S.bed.start=this.value;save();render()"></label><label class="sm">${L('Until','至')}<input type="time" value="${S.bed.end}" onchange="S.bed.end=this.value;save();render()"></label></div>`:''}
+<div class="set"><span>🔊 ${L('Sound effects','音效')}</span><button class="sw ${S.sound?'on':''}" onclick="S.sound=!S.sound;save();render()" aria-label="sound"></button></div></div>
+<div class="card"><button class="btn" onclick="go('guide')">📲 ${L('iPhone setup guide','iPhone 設定指南')}</button><button class="btn" onclick="go('about')">📚 ${L('The science','研究依據')}</button>
+<button class="btn gh" onclick="exportData()">${L('Export my data','匯出資料')}</button><button class="btn gh" onclick="importData()">${L('Import data','匯入資料')}</button>
+<button class="link" style="color:var(--acc)" onclick="resetAll()">${L('Reset everything','重設全部')}</button></div>
+<p class="mut sm" style="text-align:center">FocusBack MVP · ${L('data stays on this phone','資料只留在這部手機')}</p>`)}
+function exportData(){const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));modal(`<h3>${L('Your backup code','你的備份碼')}</h3><textarea rows="6" readonly style="font-size:11px">${code}</textarea>`,`<button class="btn pri" onclick="copyText(document.querySelector('.mod textarea').value)">${L('Copy','複製')}</button><button class="link" onclick="closeModal()">${L('Close','關閉')}</button>`)}
+function importData(){modal(`<h3>${L('Paste your backup code','貼上備份碼')}</h3><textarea id="imp" rows="6" style="font-size:11px"></textarea>`,`<button class="btn pri" onclick="doImport()">${L('Import','匯入')}</button><button class="link" onclick="closeModal()">${L('Cancel','取消')}</button>`)}
+function doImport(){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#imp').value.trim()))));if(o.v!==1)throw 0;S=Object.assign(def(),o);save();closeModal();toast(L('Imported','已匯入'));go('home')}catch(e){toast(L('That code didn\'t work','備份碼無效'))}}
+function resetAll(){modal(`<h3>${L('Reset everything?','重設全部？')}</h3><p class="mut">${L('This deletes your progress on this phone.','這會刪除這部手機上的所有進度。')}</p>`,`<button class="btn ok" onclick="localStorage.removeItem(KEY);S=def();ob=0;tab='home';closeModal();render()">${L('Reset','重設')}</button><button class="link" onclick="closeModal()">${L('Cancel','取消')}</button>`)}
+
+/* ========== iPhone setup guide ========== */
+function baseURL(){return S.base||(location.origin+location.pathname)}
+function guide(){const b=baseURL(),ok=/^https:\/\//.test(b)&&!/claude|anthropic|usercontent/.test(b);
+ const keys=['instagram','tiktok','youtube','facebook','rednote'];
+ shell(`<div class="top"><button class="x" onclick="go('${S.onboarded?'home':'home'}')">←</button><b>${L('iPhone setup','iPhone 設定')}</b><span></span></div>
+ <p class="mut">${L('iPhone\'s built-in Shortcuts app can open FocusBack whenever you open a reels app. Do this once per app; it takes about 2 minutes each.','iPhone 內置的「捷徑」App 可以在你打開短片 App 時自動打開 FocusBack。每個 App 設定一次，每個約 2 分鐘。')}</p>
+ ${ok?'':`<p class="note">⚠️ ${L('Open FocusBack from your own web address (e.g. GitHub Pages) in Safari to get the right links, or type it here:','請在 Safari 用你自己的網址（例如 GitHub Pages）打開 FocusBack，以取得正確連結，或在這裡輸入：')}<input style="margin-top:6px" placeholder="https://yourname.github.io/focusback/" value="${esc(S.base)}" onchange="S.base=this.value.trim();save();render()"></p>`}
+ <div class="card">
+ <div class="step"><div class="n">1</div><div>${L('Open <b>Shortcuts</b> → <b>Automation</b> tab → <b>+</b> (New Automation) → <b>App</b>.','打開<b>捷徑</b> → <b>自動化</b> → <b>＋</b>（新增自動化）→ <b>App</b>。')}</div></div>
+ <div class="step"><div class="n">2</div><div>${L('Tap <b>Choose</b>, pick <b>Instagram</b>. Tick <b>Is Opened</b> only. Select <b>Run Immediately</b> and turn off <b>Notify When Run</b>. Tap <b>Next</b>.','按<b>選擇</b>，揀 <b>Instagram</b>。只勾選<b>已打開</b>。選<b>立即執行</b>，並關閉<b>執行時通知</b>。按<b>下一步</b>。')}</div></div>
+ <div class="step"><div class="n">3</div><div>${L('Tap <b>New Blank Automation</b>, then add these actions in order:','按<b>新增空白自動化</b>，然後依次加入以下動作：')}
+  <p style="margin:8px 0 2px">a. <b>${L('Get Clipboard','取得剪貼板')}</b></p>
+  <p style="margin:8px 0 2px">b. <b>${L('If','如果')}</b>: ${L('Clipboard <b>is</b>','剪貼板<b>是</b>')}</p><div class="code"><span>FBPASS</span><button onclick="copyText('FBPASS')">${L('Copy','複製')}</button></div>
+  <p style="margin:8px 0 2px">c. ${L('Inside the If: <b>Copy to Clipboard</b> with the text','在「如果」之內：<b>拷貝至剪貼板</b>，內容是')}</p><div class="code"><span>-</span><button onclick="copyText('-')">${L('Copy','複製')}</button></div>
+  <p style="margin:8px 0 2px">d. ${L('Under <b>Otherwise</b>: <b>Open URLs</b> with your app\'s link below.','在<b>否則</b>之下：<b>打開 URL</b>，填入下面對應 App 的連結。')}</p></div></div>
+ <div class="step"><div class="n">4</div><div>${L('Tap <b>Done</b>. Repeat for each app you want, with its own link:','按<b>完成</b>。為每個想管理的 App 重複一次，各用自己的連結：')}
+  ${keys.map(k=>`<div class="sm" style="margin-top:8px;font-weight:700">${APPS[k].n}</div><div class="code"><span>${esc(b)}?from=${k}</span><button onclick="copyText('${esc(b)}?from=${k}')">${L('Copy','複製')}</button></div>`).join('')}</div></div>
+ <div class="step"><div class="n">5</div><div>${L('Test it: open Instagram. FocusBack should appear in Safari. If iPhone asks whether Shortcuts may paste, choose <b>Always Allow</b>.','測試：打開 Instagram，FocusBack 應該會在 Safari 出現。如果 iPhone 問「捷徑」可否貼上，請選<b>永遠允許</b>。')}</div></div>
+ </div>
+ <p class="note">💡 ${L('Why the clipboard step? When you choose “Open anyway”, FocusBack copies a one-time pass (FBPASS). The automation sees it, lets you through once and clears it, so you don\'t loop back here.','為甚麼要用剪貼板？當你選「照樣打開」，FocusBack 會複製一次性通行證（FBPASS）。自動化看到後會讓你通過一次並清除它，避免你被不停帶回這裡。')}</p>
+ <p class="note">📌 ${L('Keep using FocusBack in Safari. A Home Screen copy keeps separate data on iPhone.','請繼續在 Safari 使用 FocusBack。iPhone 主畫面版本會另存一份資料。')}</p>
+ <button class="btn pri" onclick="S.setupDone=true;save();addXP(20);confetti(50);go('home')">${L('I\'ve set it up','我已設定好')} <small>+20 XP</small></button>
+ <button class="btn gh" onclick="startPause('test')">▶︎ ${L('Try a test pause','試一次暫停')}</button>`)}
+
+/* ========== science ========== */
+function about(){const R=[
+ ['Grüning, Riedel & Lorenz-Spreen (2023). One-sec friction app reduced social media openings by 57%. PNAS.','https://doi.org/10.1073/pnas.2213114120'],
+ ['Nguyen et al. (2025). Short-form video use linked to poorer attention and inhibitory control: meta-analysis. Psychological Bulletin.','https://doi.org/10.1037/bul0000498'],
+ ['Haliburton et al. (2024). Long-term study of design frictions. CHI 2024.','https://doi.org/10.1145/3613904.3642370'],
+ ['Basner, Mollicone & Dinges (2011). The 3-minute PVT-B. Acta Astronautica.','https://pmc.ncbi.nlm.nih.gov/articles/PMC3197786/'],
+ ['Smartphone PVT and SART validated for repeated use (2023). Assessment.','https://doi.org/10.1177/10731911231213845'],
+ ['Robertson et al. (1997). The Sustained Attention to Response Task. Neuropsychologia.','https://doi.org/10.1016/S0028-3932(97)00015-8'],
+ ['Andreassen et al. (2016). Bergen Social Media Addiction Scale. Psychology of Addictive Behaviors.','https://doi.org/10.1037/adb0000160'],
+ ['Mrazek et al. (2013). The Mind-Wandering Questionnaire. Frontiers in Psychology.','https://pmc.ncbi.nlm.nih.gov/articles/PMC3753539/'],
+ ['Bowen & Marlatt (2009). Urge surfing. Psychology of Addictive Behaviors.','https://pubmed.ncbi.nlm.nih.gov/20025372/'],
+ ['ACT randomized trials, including smartphone addiction (ACBS list).','https://contextualscience.org/act_randomized_controlled_trials_since_1986']];
+ shell(`<div class="top"><button class="x" onclick="go('gym')">←</button><b>${L('The science','研究依據')}</b><span></span></div>
+ <div class="card"><h3>${L('How FocusBack works','FocusBack 如何運作')}</h3>
+ <p>⏸ <b>${L('Friction, not blocking.','加摩擦，不封鎖。')}</b> ${L('A short pause with a free choice cut app openings by more than half in a six-week field study.','在一項六星期的實地研究中，一個可自由選擇的短暫停令打開次數減少超過一半。')}</p>
+ <p>🧭 <b>${L('Values (ACT).','價值（接納與承諾治療）。')}</b> ${L('Your own goal appears at the moment of choice. Notice the urge, make room for it, choose what matters.','在作出選擇的一刻看到自己的目標。覺察衝動、容納它、選擇重要的事。')}</p>
+ <p>🎮 <b>${L('Replace, and train.','替代並鍛鍊。')}</b> ${L('The games use the same mechanics as validated attention tests, and they rotate so the pause stays fresh.','遊戲採用與已驗證專注測試相同的機制，並會輪換，令暫停保持新鮮感。')}</p>
+ <p>📈 <b>${L('Measure honestly.','誠實量度。')}</b> ${L('Weekly checks compare you only with yourself. Not a medical test.','每週檢測只和你自己比較，並非醫學測試。')}</p></div>
+ <div class="card"><h3>${L('Key references','主要參考')}</h3><ol class="reflist">${R.map(r=>`<li><a href="${r[1]}" target="_blank" rel="noopener">${esc(r[0])}</a></li>`).join('')}</ol></div>`)}
+
+/* ========== boot ========== */
+(function boot(){const qp=new URLSearchParams(location.search),from=qp.get('from');
+ if(from){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+ if(from&&S.onboarded)startPause(from);else render();
+ setInterval(()=>{if(!G&&!cur&&S.onboarded)document.body.classList.toggle('bed',isBed())},60000)})();
+</script>
+</body>
+</html>
