@@ -265,18 +265,27 @@ ${isBed()?`<p class="note">🌙 ${L('Bedtime mode is on: longer, calmer pauses u
 
 /* ========== pause → remind → choose ========== */
 function startPause(from){from=(from||'test').toLowerCase().replace(/[^a-z]/g,'');if(!APPS[from])from=from?from:'test';closeModal();document.body.classList.toggle('bed',isBed());
- const d=D();d.opens++;save();let s=S.pause;if(d.opens>3)s=Math.min(20,s*2);const bed=isBed();if(bed)s=Math.max(s,15);
- cur={from,game:false,reason:null,bed};
- app.innerHTML=`<div class="full center"><span class="chip">${esc(appName(from))} · ${L('pause','暫停')} #${d.opens} ${L('today','（今日）')}</span>
+ const d=D();d.opens++;save();const bed=isBed();cur={from,game:false,reason:null,bed};
+ app.innerHTML=`<div class="full"><div style="text-align:center"><span class="chip">${esc(appName(from))} · ${L('open','打開')} #${d.opens} ${L('today','（今日）')}</span></div>
+ <div class="grow" style="max-height:10vh"></div><div class="big" style="text-align:center">🧭</div>
+ <h1 style="text-align:center">${L('Is this for a real purpose?','這次打開，是有真正目的嗎？')}</h1>
+ <p class="mut" style="text-align:center">${L('For example: replying to someone, a payment, or looking up one specific thing.','例如：回覆別人、付款，或查一樣特定的東西。')}</p>
+ ${d.purp>=5?`<p class="note" style="text-align:center">${L(`You've chosen “real purpose” ${d.purp} times today. Still true this time?`,`你今日已選了 ${d.purp} 次「有真正目的」。這次也是嗎？`)}</p>`:''}
+ ${bed?`<p class="note" style="text-align:center">🌙 ${L('It\'s late. Be honest with yourself.','夜了，對自己誠實一點。')}</p>`:''}
+ <div class="grow"></div>
+ <button class="btn pri" onclick="realPurpose()">✅ ${L('Yes, real purpose. Open it now','是，有真正目的，立即打開')}</button>
+ <button class="btn gh" onclick="breathe()">🌀 ${L('No, just scrolling / not sure','不是，只是想滑／不肯定')}</button></div>`}
+function realPurpose(){S.reasons++;if(S.reasons>=10)badge('honest');save();pass('purp')}
+function breathe(){const d=D(),bed=cur.bed;let s=S.pause;if(d.opens-d.purp>3)s=Math.min(20,s*2);if(bed)s=Math.max(s,15);
+ app.innerHTML=`<div class="full center"><span class="chip">${esc(appName(cur.from))} · ${L('pause','暫停')}</span>
  <div class="ring"><div id="bc" class="bcirc"></div><div id="bt" class="btxt"></div></div><div id="cd" class="cd"></div>
- ${hasWechat()&&(from==='any'||from==='wechat'||from==='test')?`<button class="link" onclick="skipPurp()">${L('WeChat chat or payment? Skip ›','微信聊天或付款？跳過 ›')}</button>`:''}<p class="mut" style="max-width:300px">${bed?L('It\'s late. Let\'s slow down together.','夜了，一起慢下來。'):d.opens>3?L('You\'ve opened reels a few times today. A slightly longer breath this time.','今日已經打開了幾次，這次呼吸久一點。'):L('Just breathe. Nothing else to do.','只需要呼吸，其他甚麼都不用做。')}</p></div>`;
+ <p class="mut" style="max-width:300px">${bed?L('It\'s late. Let\'s slow down together.','夜了，一起慢下來。'):d.opens-d.purp>3?L('You\'ve opened reels a few times today. A slightly longer breath this time.','今日已經打開了幾次，這次呼吸久一點。'):L('Thanks for being honest. Just breathe.','多謝你誠實。只需要呼吸。')}</p></div>`;
  let left=s,ph=0;const bc=$('#bc'),bt=$('#bt'),cd=$('#cd');
  function phase(){const inh=ph%2===0;bc.classList.toggle('in',inh);bt.textContent=inh?L('Breathe in','吸氣'):L('Breathe out','呼氣');ph++}
  requestAnimationFrame(()=>requestAnimationFrame(phase));const pi=setInterval(phase,2500);
- cd.textContent=left+'s';const ci=setInterval(()=>{left--;cd.textContent=left>0?left+'s':'';if(left<=0){clearInterval(ci);clearInterval(pi);reasonScr()}},1000);cur.timers=[ci,pi]}
-function skipPurp(){(cur.timers||[]).forEach(clearInterval);S.reasons++;save();pass('purp')}
-function reasonScr(){app.innerHTML=`<div class="full"><div class="grow" style="max-height:8vh"></div><h2>${L('Why are you opening','你為甚麼想打開')} ${esc(appName(cur.from))}${L('?','？')}</h2><p class="mut">${L('No wrong answer. Just notice.','沒有錯誤答案，只是覺察一下。')}</p>
- ${(hasWechat()?[REASONS[4],...REASONS.slice(0,4)]:REASONS).map(r=>`<button class="opt" onclick="pickReason('${r[0]}')"><span class="e">${r[1]}</span><span>${r[0]==='purp'&&hasWechat()?L('On purpose (chat, payment, replying)','有目的（聊天、付款、回覆）'):L(r[2],r[3])}</span></button>`).join('')}</div>`}
+ cd.textContent=left+'s';const ci=setInterval(()=>{left--;cd.textContent=left>0?left+'s':'';if(left<=0){clearInterval(ci);clearInterval(pi);reasonScr()}},1000)}
+function reasonScr(){app.innerHTML=`<div class="full"><div class="grow" style="max-height:8vh"></div><h2>${L('What\'s pulling you to scroll right now?','此刻是甚麼令你想滑？')}</h2><p class="mut">${L('No wrong answer. Just notice.','沒有錯誤答案，只是覺察一下。')}</p>
+ ${REASONS.slice(0,4).map(r=>`<button class="opt" onclick="pickReason('${r[0]}')"><span class="e">${r[1]}</span><span>${L(r[2],r[3])}</span></button>`).join('')}</div>`}
 function anyName(){const a=APPS[cur&&cur.from];return a&&a.u?a.n:L('the app','App')}
 function pickReason(r){S.reasons++;if(S.reasons>=10)badge('honest');if(r==='purp'){pass('purp');return}const d=D();d.rs[r]=(d.rs[r]||0)+1;cur.reason=r;cur.line=pick(ACT[r]);save();remind()}
 function remind(){const d=D(),g=S.gi%2;curQuit=remind;
@@ -462,7 +471,7 @@ function settings(){shell(`${header()}<h2>${L('Settings','設定')}</h2>
 </div>
 <div class="card"><div style="font-weight:600">📲 ${L('My reels apps','我的短片 App')}</div><p class="mut sm" style="margin:2px 0 0">${L('Shown when you choose “Open anyway”. Tick the same apps as in your automation.','選「照樣打開」時顯示。請勾選與自動化相同的 App。')}</p>
 <div class="chips">${APPKEYS.map(k=>`<button class="${S.apps.includes(k)?'sel':''}" onclick="togApp('${k}')">${APPICON[k]} ${esc(APPS[k].n)}</button>`).join('')}</div>
-${hasWechat()?`<p class="note">💬 ${L('WeChat: iPhone can\'t tell Channels (視頻號) from chats or payments, so the pause shows on every WeChat open. Use the “Skip” link or “On purpose” for chats.','微信：iPhone 無法分辨視頻號、聊天或付款，所以每次打開微信都會暫停。聊天時可用「跳過」或「有目的」。')}</p>`:''}</div>
+${hasWechat()?`<p class="note">💬 ${L('WeChat: iPhone can\'t tell Channels (視頻號) from chats or payments, so FocusBack asks on every WeChat open. For chats and payments, tap “Yes, real purpose” to go straight in.','微信：iPhone 無法分辨視頻號、聊天或付款，所以每次打開微信都會問你。聊天或付款時，按「是，有真正目的」即可直接進入。')}</p>`:''}</div>
 <div class="card"><div class="set"><span>🌙 ${L('Bedtime mode','睡眠模式')}<br><span class="mut sm">${L('15-second pause, calmer screens','15 秒暫停，較平靜的畫面')}</span></span><button class="sw ${S.bed.on?'on':''}" onclick="S.bed.on=!S.bed.on;save();render()" aria-label="bedtime"></button></div>
 ${S.bed.on?`<div class="row" style="padding:10px 0"><label class="sm">${L('From','由')}<input type="time" value="${S.bed.start}" onchange="S.bed.start=this.value;save();render()"></label><label class="sm">${L('Until','至')}<input type="time" value="${S.bed.end}" onchange="S.bed.end=this.value;save();render()"></label></div>`:''}
 <div class="set"><span>🔊 ${L('Sound effects','音效')}</span><button class="sw ${S.sound?'on':''}" onclick="S.sound=!S.sound;save();render()" aria-label="sound"></button></div></div>
