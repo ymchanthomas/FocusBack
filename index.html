@@ -133,7 +133,7 @@ const KEY='focusback.v1';
 function today(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dayDiff(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5)}
 function weekKey(d){const x=new Date(d||new Date());x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return today(x)}
-function def(){return{v:1,lang:(navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en',onboarded:false,setupDone:false,goal:'',seg:'student',mins:10,pause:5,bed:{on:true,start:'22:30',end:'06:00'},sound:false,base:'',xp:0,streak:{n:0,last:null},frz:{left:2,wk:null},best:{rt:0,catch:0},days:{},tests:[],surveys:[],badges:{},gi:0,reasons:0,apps:['instagram','youtube','facebook'],lastApp:null,gate:'',created:today()}}
+function def(){return{v:1,lang:(navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en',onboarded:false,setupDone:false,goal:'',seg:'student',mins:10,pause:5,bed:{on:true,start:'22:30',end:'06:00'},sound:false,base:'',xp:0,streak:{n:0,last:null},frz:{left:2,wk:null},best:{rt:0,catch:0},days:{},tests:[],surveys:[],badges:{},gi:0,reasons:0,apps:['instagram','youtube','facebook'],lastApp:null,gate:'',clear:'',chk:'',sess:null,created:today()}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return Object.assign(def(),s)}catch(e){}return def()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=load();
@@ -200,7 +200,7 @@ const ACT={
  stress:[["The urge is a wave: it rises, peaks and passes. Breathe and ride it for 30 seconds.","衝動像海浪：升起、到頂、然後退去。呼吸，陪它浮 30 秒。"],["Make room for the stress. It's OK to feel it, and scrolling only hides it for a while.","給壓力一點空間，有這種感受很正常。滑片只能暫時把它蓋住。"],["Put a hand on your chest and say: “This is hard right now, and I can handle it.”","把手放在胸口，對自己說：「這一刻不容易，但我應付得來。」"]],
  lonely:[["Wanting connection is human. Who could you message for real right now?","想與人連繫是人之常情。現在可以真正傳個訊息給誰？"],["Reels feel social but rarely are. One real message beats fifty videos.","短片看似熱鬧，卻很少帶來真正連繫。一個真實的訊息，勝過五十條影片。"],["Notice the feeling of missing someone. Let it point you toward who matters.","留意那份掛念，讓它指向對你重要的人。"]]
 };
-const NEXT={bored:['Stand up, stretch, then start on your goal for 2 minutes.','站起來伸展一下，然後花兩分鐘開始你的目標。'],avoid:['Open the task and work on it for just 2 minutes.','打開那件事，只做兩分鐘。'],stress:['Take 3 slow breaths, then one small step.','慢慢呼吸三次，然後踏出一小步。'],lonely:['Send one message to someone you care about.','傳一個訊息給你在乎的人。']};
+const NEXT={check:['Close the app, take 3 slow breaths, then take one small step toward your goal.','關掉 App，慢慢呼吸三次，然後向目標踏出一小步。'],bored:['Stand up, stretch, then start on your goal for 2 minutes.','站起來伸展一下，然後花兩分鐘開始你的目標。'],avoid:['Open the task and work on it for just 2 minutes.','打開那件事，只做兩分鐘。'],stress:['Take 3 slow breaths, then one small step.','慢慢呼吸三次，然後踏出一小步。'],lonely:['Send one message to someone you care about.','傳一個訊息給你在乎的人。']};
 const REASONS=[['bored','😐','Bored','無聊'],['avoid','🫣','Avoiding a task','逃避一件事'],['stress','😣','Stressed or low','有壓力／心情差'],['lonely','🫂','Lonely','孤單'],['purp','🎯','On purpose (e.g. replying to someone)','有目的（例如回覆訊息）']];
 const SEGS=[['student','🎓','University student','大學生','Exams, assignments, late nights','考試、功課、夜瞓'],['early','💼','Early career (20s–30s)','初入職場（20–30 多歲）','Career growth, side projects, health','事業發展、副業、健康'],['mid','🏡','Mid-career or parent','中年職場／家長','Family time, deep work, sleep','家庭時間、專注工作、睡眠']];
 const GOALS={student:[['Finish my assignment','完成功課'],['Study for my exams','準備考試'],['Sleep before midnight','十二點前睡覺']],early:[['Grow my career skills','提升工作技能'],['Exercise more','多做運動'],['Build my side project','發展副業']],mid:[['Be present with my family','好好陪伴家人'],['Do deep, focused work','專注完成重要工作'],['Get better sleep','改善睡眠']]};
@@ -307,20 +307,49 @@ function backGoal(){const d=D();d.back++;d.saved+=S.mins;let xp=10+(cur&&cur.gam
  <div class="card" style="text-align:left;width:100%"><div class="lbl">${L('Your next 2 minutes','接下來的兩分鐘')}</div><p style="font-weight:600">${L(nx[0],nx[1])}</p><p class="mut sm">🧭 ${esc(S.goal)}</p></div>
  <button class="btn pri" onclick="cur=null;go('home')">${L('Done','完成')}</button></div>`}
 async function setPass(){try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText('FBPASS');else fbCopy('FBPASS')}catch(e){fbCopy('FBPASS')}}
-function pass(kind){const d=D();if(kind==='any')d.any++;else{d.purp++;addXP(2)}save();cur.kind=kind;
+function pass(kind){const d=D();if(kind==='any')d.any++;else if(kind==='purp'){d.purp++;addXP(2)}save();cur.kind=kind;
  const a=APPS[cur.from];if(a&&a.u){openApp(cur.from);return}
  const ks=S.apps.slice().sort((x,y)=>(y===S.lastApp)-(x===S.lastApp));
- app.innerHTML=`<div class="full"><div class="big" style="text-align:center">${kind==='any'?'👌':'🎯'}</div><h2 style="text-align:center">${kind==='any'?L('Your choice. That\'s OK.','這是你的選擇，沒問題。'):L('Go ahead, you have a purpose.','去吧，你有明確目的。')}</h2>
+ app.innerHTML=`<div class="full"><div class="big" style="text-align:center">${passIcon(kind)}</div><h2 style="text-align:center">${passTitle(kind)}</h2>
  <p class="mut" style="text-align:center">${L('Which app are you opening?','你要打開哪個 App？')}</p>
  ${ks.map(k=>`<button class="opt" onclick="openApp('${k}')"><span class="e">${APPICON[k]}</span><span>${esc(APPS[k].n)}</span></button>`).join('')}
  <button class="opt" onclick="openApp('other')"><span class="e">↩︎</span><span>${L('Another app (I\'ll switch myself)','其他 App（我自己切換）')}</span></button>
  <div class="grow"></div><button class="link" onclick="cur=null;go('home')">${L('Never mind, go home','算了，回主頁')}</button></div>`}
-async function openApp(k){const kind=cur.kind||'any';if(APPS[k]&&APPS[k].u){S.lastApp=APPKEYS.includes(k)?k:S.lastApp;save()}await setPass();const a=APPS[k],nm=a?a.n:L('your app','你的 App');
- app.innerHTML=`<div class="full center"><div class="big">${kind==='any'?'👌':'🎯'}</div><h2>${kind==='any'?L('Your choice. That\'s OK.','這是你的選擇，沒問題。'):L('Go ahead, you have a purpose.','去吧，你有明確目的。')}</h2>
- <p class="mut" style="max-width:320px">${kind==='any'?L('Notice how you feel when you finish. The next pause is another chance.','看完後，留意一下自己的感受。下一次暫停，又是一次新機會。'):L('Do what you came for, then come back to your goal.','做完要做的事，就回到你的目標。')}</p>
+function passIcon(k){return k==='purp'?'🎯':k==='ext'?'⏩':'👌'}
+function passTitle(k){return k==='purp'?L('Go ahead, you have a purpose.','去吧，你有明確目的。'):k==='ext'?L('OK, 20 more minutes.','好，再多 20 分鐘。'):L('Your choice. That\'s OK.','這是你的選擇，沒問題。')}
+async function openApp(k){const kind=cur.kind||'any';if(APPS[k]&&APPS[k].u){S.lastApp=APPKEYS.includes(k)?k:S.lastApp}
+ if(kind==='ext'&&S.sess)S.sess.app=k;else S.sess={start:Date.now(),app:k,ext:0};save();await setPass();const a=APPS[k],nm=a?a.n:L('your app','你的 App');
+ app.innerHTML=`<div class="full center"><div class="big">${passIcon(kind)}</div><h2>${passTitle(kind)}</h2>
+ <p class="mut" style="max-width:320px">${kind==='ext'?L('FocusBack will check in with you again in 20 minutes.','FocusBack 會在 20 分鐘後再問候你。'):kind==='any'?L('Notice how you feel when you finish. The next pause is another chance.','看完後，留意一下自己的感受。下一次暫停，又是一次新機會。'):L('Do what you came for, then come back to your goal.','做完要做的事，就回到你的目標。')}</p>
  ${a&&a.u?`<p class="mut sm">${L('Opening','正在打開')} ${esc(nm)}… ${L('If it doesn\'t open, switch to it yourself.','如果沒有自動打開，請自行切換。')}</p>`:`<p class="mut sm">${L('Switch to your app now. Your one-time pass is ready.','現在切換到你的 App，一次性通行證已準備好。')}</p>`}
  <button class="btn gh" onclick="cur=null;go('home')">${L('Home','主頁')}</button></div>`;
  if(a&&a.u)setTimeout(()=>{location.href=a.u},250)}
+
+/* ========== 20-minute check-in ========== */
+function checkIn(){closeModal();document.body.classList.toggle('bed',isBed());const ss=S.sess;
+ if(!ss||Date.now()-ss.start>4*3600e3){app.innerHTML=`<div class="full center"><div class="big">⏰</div><h2>${L('No reels session running','目前沒有短片使用中')}</h2><p class="mut">${L('This check-in only appears after you enter a reels app through FocusBack.','只有經 FocusBack 進入短片 App 後，才會出現這個提醒。')}</p><button class="btn pri" onclick="go('home')">${L('Home','主頁')}</button></div>`;return}
+ const d=D();d.checks=(d.checks||0)+1;save();const mins=Math.max(1,Math.round((Date.now()-ss.start)/60000));const known=APPS[ss.app]&&APPS[ss.app].u;const nm=known?APPS[ss.app].n:L('your reels app','短片 App');
+ cur={from:known?ss.app:'any',game:false,reason:'check',bed:isBed(),mood:null};
+ app.innerHTML=`<div class="full"><div style="text-align:center"><span class="chip">⏰ ${L('20-minute check-in','20 分鐘提醒')}</span></div>
+ <div class="grow" style="max-height:6vh"></div>
+ <h1 style="text-align:center">${L(`About ${mins} min on ${esc(nm)}`,`已在${esc(nm)}約 ${mins} 分鐘`)}</h1>
+ ${ss.ext?`<p class="mut" style="text-align:center">${L(`You've extended ${ss.ext} time${ss.ext>1?'s':''} this session.`,`這次你已延長 ${ss.ext} 次。`)}</p>`:''}
+ ${cur.bed?`<p class="note" style="text-align:center">🌙 ${L('It\'s late. Sleep is the best attention training there is.','夜了。睡眠是最好的專注力訓練。')}</p>`:''}
+ <div class="card"><div class="lbl">${L('How do you feel right now?','你此刻感覺如何？')}</div>
+ <div class="row" style="margin-top:8px">${[['up','😊',L('Energised','有精神')],['mid','😐',L('Neutral','一般')],['down','😩',L('Drained','疲累')]].map(m=>`<button class="opt" style="flex-direction:column;gap:2px;text-align:center;justify-content:center;margin:0" data-m="${m[0]}" onclick="setMood('${m[0]}',this)"><span style="font-size:28px">${m[1]}</span><span class="sm">${m[2]}</span></button>`).join('')}</div></div>
+ <div class="card" style="margin-top:0"><div class="lbl">${L('Your why','你的目標')}</div><div class="why" style="font-size:19px">${esc(S.goal)}</div></div>
+ <div class="grow"></div>
+ <button class="btn ok" onclick="doneCheck()">✅ ${L('I\'m done. Back to my goal','夠了，回到我的目標')} <small>+10 XP</small></button>
+ <button class="btn pri" onclick="breathe()">🌀 ${L('Help me calm down','幫我平靜下來')}</button>
+ <button class="btn gh" onclick="keepGoing()">⏩ ${L('Keep going 20 more min','再繼續 20 分鐘')}</button></div>`}
+function setMood(m,el){if(cur.mood)return;cur.mood=m;const d=D();d.mood=d.mood||{};d.mood[m]=(d.mood[m]||0)+1;save();app.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('sel',b===el));toast(L('Noted. Just noticing is a skill.','記下了。能夠覺察，本身就是一種能力。'))}
+function doneCheck(){const d=D();d.done=(d.done||0)+1;S.sess=null;save();backGoal()}
+function keepGoing(){const ss=S.sess;if(!ss){go('home');return}ss.ext++;const d=D();d.ext=(d.ext||0)+1;save();cur.kind='ext';
+ if(ss.ext>=2||cur.bed){let left=10;app.innerHTML=`<div class="full center"><span class="chip">⏩ ${L('Before you continue','繼續之前')}</span><div class="ring"><div id="bc" class="bcirc"></div><div id="bt" class="btxt"></div></div><div id="cd" class="cd">10s</div>
+  <p class="mut" style="max-width:300px">${L('One slow breath first. Then the choice is yours.','先慢慢呼吸一下，然後由你決定。')}</p><button id="kg" class="btn gh" disabled style="opacity:.4" onclick="pass('ext')">${L('Continue','繼續')}</button><button class="link" onclick="doneCheck()">${L('Actually, I\'m done','其實，我夠了')}</button></div>`;
+  let ph=0;const bc=$('#bc'),bt=$('#bt');function phase(){const i=ph%2===0;bc.classList.toggle('in',i);bt.textContent=i?L('Breathe in','吸氣'):L('Breathe out','呼氣');ph++}
+  requestAnimationFrame(()=>requestAnimationFrame(phase));const pi=setInterval(phase,2500);const ci=setInterval(()=>{left--;const c=$('#cd');if(!c){clearInterval(ci);clearInterval(pi);return}c.textContent=left>0?left+'s':'';if(left<=0){clearInterval(ci);clearInterval(pi);const k=$('#kg');k.disabled=false;k.style.opacity=1}},1000);return}
+ pass('ext')}
 
 /* ========== games ========== */
 function gameHead(title,score){return`<div class="ghead"><button class="x" onclick="quitGame()" aria-label="close">✕</button><div class="gt">${title}</div><div id="gs" class="gsc">${score==null?'':score}</div></div><div class="tbar"><i id="tb"></i></div>`}
@@ -488,31 +517,52 @@ function resetAll(){modal(`<h3>${L('Reset everything?','重設全部？')}</h3><
 /* ========== iPhone setup guide ========== */
 function baseURL(){return S.base||(location.origin+location.pathname)}
 function gateURL(){return baseURL()+'?from=any'}
-function shareSetup(){if(!S.gate){toast(L('Paste your iCloud link first','先貼上 iCloud 連結'));return}const u=baseURL()+'?gate='+encodeURIComponent(S.gate);share(L('Try FocusBack, a kind pause before reels. Open this link in Safari, then follow “Connect your reels apps”: ','試試 FocusBack：開短片前的溫和小暫停。請用 Safari 打開這個連結，然後跟著「連接你的短片 App」設定：')+u)}
-function setGate(v){v=v.trim();if(v&&!/^https:\/\/www\.icloud\.com\/shortcuts\//.test(v)){toast(L('That doesn\'t look like an iCloud shortcut link','這不像 iCloud 捷徑連結'));return}S.gate=v;save();render()}
-function guide(){const b=baseURL(),ok=/^https:\/\//.test(b)&&!/claude|anthropic|usercontent/.test(b);
+function checkURL(){return baseURL()+'?from=check'}
+const LINKS=[['gate','FocusBack Gate'],['clear','FocusBack Clear'],['chk','FocusBack Check-in']];
+function shareSetup(){if(!S.gate){toast(L('Paste your iCloud links first','先貼上 iCloud 連結'));return}const q=LINKS.filter(l=>S[l[0]]).map(l=>l[0]+'='+encodeURIComponent(S[l[0]])).join('&');share(L('Try FocusBack, a kind pause before reels. Open this link in Safari, then follow “Connect your reels apps”: ','試試 FocusBack：開短片前的溫和小暫停。請用 Safari 打開這個連結，然後跟著「連接你的短片 App」設定：')+baseURL()+'?'+q)}
+function setLink(k,v){v=v.trim();if(v&&!/^https:\/\/www\.icloud\.com\/shortcuts\//.test(v)){toast(L('That doesn\'t look like an iCloud shortcut link','這不像 iCloud 捷徑連結'));return}S[k]=v;save();render()}
+function codeBox(t,js){return`<div class="code"><span>${esc(t)}</span><button onclick="copyText(${js})">${L('Copy','複製')}</button></div>`}
+function li(t){return`<p style="margin:7px 0 2px">${t}</p>`}
+function guide(){const b=baseURL(),ok=/^https:\/\//.test(b)&&!/claude|anthropic|usercontent/.test(b),have=LINKS.filter(l=>S[l[0]]);
  shell(`<div class="top"><button class="x" onclick="go('home')">←</button><b>${L('iPhone setup','iPhone 設定')}</b><span></span></div>
- <p class="mut">${L('One shortcut and one automation cover all your reels apps. About 2 minutes.','一個捷徑加一個自動化，就能涵蓋所有短片 App。約 2 分鐘。')}</p>
+ <p class="mut">${L('Three shortcuts and three automations: a pause when you open a reels app, a one-time pass that ends when you leave, and a check-in every 20 minutes. About 5 minutes.','三個捷徑加三個自動化：打開短片 App 時暫停、離開即失效的一次性通行證，以及每 20 分鐘的提醒。約 5 分鐘。')}</p>
  ${ok?'':`<p class="note">⚠️ ${L('Open FocusBack from your own web address (e.g. GitHub Pages) in Safari to get the right links, or type it here:','請在 Safari 用你自己的網址（例如 GitHub Pages）打開 FocusBack，以取得正確連結，或在這裡輸入：')}<input style="margin-top:6px" placeholder="https://yourname.github.io/focusback/" value="${esc(S.base)}" onchange="S.base=this.value.trim();save();render()"></p>`}
  <div class="card">
- <div class="step"><div class="n">1</div><div>${S.gate?`${L('Add the <b>FocusBack Gate</b> shortcut:','加入 <b>FocusBack Gate</b> 捷徑：')}<a class="btn pri" style="text-decoration:none;margin-top:8px" href="${esc(S.gate)}">${L('Get FocusBack Gate','取得 FocusBack Gate')}</a><span class="mut sm">${L('Then tap <b>Add Shortcut</b>, and come back to Safari.','然後按<b>加入捷徑</b>，再回到 Safari。')}</span>`
-  :`${L('Get the <b>FocusBack Gate</b> shortcut. If someone shared FocusBack with you, open their setup link. If you are the first person, build it once using “Build the Gate yourself” below.','取得 <b>FocusBack Gate</b> 捷徑。如果有人分享 FocusBack 給你，請打開他的設定連結；如果你是第一位，請用下面「自己建立 Gate」做一次。')}`}</div></div>
- <div class="step"><div class="n">2</div><div>${L('Open <b>Shortcuts</b> → <b>Automation</b> → <b>+</b> → <b>App</b>. Tap <b>Choose</b> and tick <b>all</b> your reels apps (e.g. Instagram, YouTube, Facebook; WeChat is optional). Keep <b>Is Opened</b>, choose <b>Run Immediately</b>, turn off <b>Notify When Run</b>, tap <b>Next</b>.','打開<b>捷徑</b> → <b>自動化</b> → <b>＋</b> → <b>App</b>。按<b>選擇</b>，勾選<b>所有</b>短片 App（例如 Instagram、YouTube、Facebook；微信可選）。保留<b>已打開</b>，選<b>立即執行</b>，關閉<b>執行時通知</b>，按<b>下一步</b>。')}</div></div>
- <div class="step"><div class="n">3</div><div>${L('Tap <b>New Blank Automation</b>, add one action: <b>Run Shortcut</b>, and pick <b>FocusBack Gate</b>. Tap <b>Done</b>.','按<b>新增空白自動化</b>，加入一個動作：<b>執行捷徑</b>，選 <b>FocusBack Gate</b>。按<b>完成</b>。')}</div></div>
- <div class="step"><div class="n">4</div><div>${L('Let Shortcuts read the pass: iPhone <b>Settings</b> → <b>Apps</b> → <b>Shortcuts</b> → <b>Paste from Other Apps</b> → <b>Allow</b> (if you see it). If a paste prompt appears, choose <b>Always Allow</b>.','讓捷徑讀取通行證：iPhone <b>設定</b> → <b>App</b> → <b>捷徑</b> → <b>從其他 App 貼上</b> → <b>允許</b>（如有此選項）。如出現貼上提示，選<b>永遠允許</b>。')}</div></div>
- <div class="step"><div class="n">5</div><div>${L('Test: close Instagram fully, then open it from its icon. FocusBack should appear in Safari.','測試：完全關閉 Instagram，再從圖示打開。FocusBack 應該會在 Safari 出現。')}</div></div>
+ <div class="step"><div class="n">1</div><div>${have.length?`${L('Add the shortcuts. For each one, tap <b>Add Shortcut</b>, then come back to Safari:','加入捷徑。每個都按<b>加入捷徑</b>，然後回到 Safari：')}${have.map(l=>`<a class="btn pri" style="text-decoration:none;margin:8px 0 0" href="${esc(S[l[0]])}">${L('Get','取得')} ${l[1]}</a>`).join('')}${have.length<3?`<p class="note">${L('Some links are missing. Ask whoever shared FocusBack, or build them below.','部分連結未有。請向分享者索取，或在下面自行建立。')}</p>`:''}`
+  :L('Get the three shortcuts: <b>FocusBack Gate</b>, <b>FocusBack Clear</b> and <b>FocusBack Check-in</b>. If someone shared FocusBack with you, open their setup link. If you are the first person, build them once using “Build the shortcuts yourself” below.','取得三個捷徑：<b>FocusBack Gate</b>、<b>FocusBack Clear</b> 和 <b>FocusBack Check-in</b>。如果有人分享 FocusBack 給你，請打開他的設定連結；如果你是第一位，請用下面「自己建立捷徑」做一次。')}</div></div>
+ <div class="step"><div class="n">2</div><div><b>${L('Automation A · when opened','自動化 A · 打開時')}</b><br>${L('<b>Shortcuts</b> → <b>Automation</b> → <b>+</b> → <b>App</b> → <b>Choose</b> all your reels apps → tick only <b>Is Opened</b> → <b>Run Immediately</b>, <b>Notify When Run</b> off → <b>Next</b> → <b>New Blank Automation</b> → add <b>Run Shortcut</b> → <b>FocusBack Gate</b>.','<b>捷徑</b> → <b>自動化</b> → <b>＋</b> → <b>App</b> → <b>選擇</b>所有短片 App → 只勾<b>已打開</b> → <b>立即執行</b>，關閉<b>執行時通知</b> → <b>下一步</b> → <b>新增空白自動化</b> → 加入<b>執行捷徑</b> → <b>FocusBack Gate</b>。')}</div></div>
+ <div class="step"><div class="n">3</div><div><b>${L('Automation B · when closed','自動化 B · 關閉時')}</b><br>${L('Same as A, but tick only <b>Is Closed</b>, and run <b>FocusBack Clear</b>. This ends the pass and cancels the 20-minute alarm when you leave.','與 A 相同，但只勾<b>已關閉</b>，並執行 <b>FocusBack Clear</b>。離開時會令通行證失效，並取消 20 分鐘鬧鐘。')}</div></div>
+ <div class="step"><div class="n">4</div><div><b>${L('Automation C · check-in','自動化 C · 提醒')}</b><br>${L('<b>+</b> → <b>Alarm</b> → <b>Is Stopped</b> → <b>Any</b> → <b>Run Immediately</b> → <b>Next</b> → <b>New Blank Automation</b> → <b>Run Shortcut</b> → <b>FocusBack Check-in</b>. It only reacts to FocusBack alarms, not your morning alarm.','<b>＋</b> → <b>鬧鐘</b> → <b>已停止</b> → <b>任何</b> → <b>立即執行</b> → <b>下一步</b> → <b>新增空白自動化</b> → <b>執行捷徑</b> → <b>FocusBack Check-in</b>。只會回應 FocusBack 鬧鐘，不影響你的起床鬧鐘。')}</div></div>
+ <div class="step"><div class="n">5</div><div>${L('Permissions in iPhone <b>Settings</b> → <b>Apps</b> → <b>Shortcuts</b>: set <b>Paste from Other Apps</b> to <b>Allow</b> (if shown), and under <b>Advanced</b> turn on <b>Allow Deleting Without Confirmation</b>.','iPhone <b>設定</b> → <b>App</b> → <b>捷徑</b>：把<b>從其他 App 貼上</b>設為<b>允許</b>（如有），並在<b>進階</b>開啟<b>允許刪除而不需確認</b>。')}</div></div>
+ <div class="step"><div class="n">6</div><div>${L('Test: close Instagram fully, open it, choose “Yes, real purpose”. Leave Instagram and open it again: FocusBack should ask again. To test the check-in quickly, temporarily change 20 to 1 minute in FocusBack Gate.','測試：完全關閉 Instagram 再打開，選「是，有真正目的」。離開 Instagram 再打開：FocusBack 應再次詢問。想快速測試提醒，可暫時把 FocusBack Gate 的 20 分鐘改為 1 分鐘。')}</div></div>
  </div>
  <p class="note">📌 ${L('Keep using FocusBack in Safari. If you add it to the Home Screen, turn <b>Open as Web App</b> off, otherwise iPhone keeps a separate copy of your data.','請在 Safari 使用 FocusBack。如加到主畫面，請關閉<b>以網頁 App 打開</b>，否則 iPhone 會另存一份資料。')}</p>
+ <p class="note">🔔 ${L('The check-in uses a Clock alarm, so it rings even in silent mode. Leaving the app for a moment restarts the 20 minutes, because you pass the gate again.','提醒使用時鐘鬧鐘，所以靜音模式下也會響。短暫離開 App 會重新計 20 分鐘，因為你要再次經過閘門。')}</p>
  <button class="btn pri" onclick="S.setupDone=true;save();addXP(20);confetti(50);go('home')">${L('I\'ve set it up','我已設定好')} <small>+20 XP</small></button>
  <button class="btn gh" onclick="startPause('test')">▶︎ ${L('Try a test pause','試一次暫停')}</button>
- <details class="card"><summary style="font-weight:700">🛠 ${L('Build the Gate yourself (once) and share it','自己建立 Gate（一次）並分享')}</summary>
- <div class="step"><div class="n">a</div><div>${L('In <b>Shortcuts</b>, on the <b>Shortcuts</b> tab tap <b>+</b>. Name it <b>FocusBack Gate</b>.','在<b>捷徑</b>的<b>捷徑</b>分頁按 <b>＋</b>，命名為 <b>FocusBack Gate</b>。')}</div></div>
- <div class="step"><div class="n">b</div><div>${L('Add <b>Get Clipboard</b>, then <b>If</b>: Clipboard <b>is</b>','加入<b>取得剪貼板</b>，然後<b>如果</b>：剪貼板<b>是</b>')}<div class="code"><span>FBPASS</span><button onclick="copyText('FBPASS')">${L('Copy','複製')}</button></div></div></div>
- <div class="step"><div class="n">c</div><div>${L('Inside the If: <b>Copy to Clipboard</b> with','在「如果」之內：<b>拷貝至剪貼板</b>，內容')}<div class="code"><span>-</span><button onclick="copyText('-')">${L('Copy','複製')}</button></div></div></div>
- <div class="step"><div class="n">d</div><div>${L('Under <b>Otherwise</b>: <b>Open URLs</b> with this link (the same for every app):','在<b>否則</b>之下：<b>打開 URL</b>，填入這個連結（所有 App 共用）：')}<div class="code"><span>${esc(gateURL())}</span><button onclick="copyText(gateURL())">${L('Copy','複製')}</button></div></div></div>
- <div class="step"><div class="n">e</div><div>${L('Tap Done. Long-press the shortcut → <b>Share</b> → <b>Copy iCloud Link</b>, and paste it here:','按完成。長按該捷徑 → <b>分享</b> → <b>拷貝 iCloud 連結</b>，貼在這裡：')}<input style="margin-top:6px" placeholder="https://www.icloud.com/shortcuts/…" value="${esc(S.gate)}" onchange="setGate(this.value)"></div></div>
+ <details class="card"><summary style="font-weight:700">🛠 ${L('Build the shortcuts yourself (once) and share them','自己建立捷徑（一次）並分享')}</summary>
+ <p class="mut sm">${L('In <b>Shortcuts</b>, on the <b>Shortcuts</b> tab, tap <b>+</b> for each one. Build <b>Clear</b> first, because Gate uses it.','在<b>捷徑</b>的<b>捷徑</b>分頁，每個都按 <b>＋</b> 建立。先建立 <b>Clear</b>，因為 Gate 會用到它。')}</p>
+ <h3>① FocusBack Clear</h3>
+ ${li(L('a. <b>Get Clipboard</b>','a. <b>取得剪貼板</b>'))}
+ ${li(L('b. <b>If</b> Clipboard <b>is</b>','b. <b>如果</b>剪貼板<b>是</b>'))}${codeBox('FBPASS',"'FBPASS'")}
+ ${li(L('c. inside: <b>Copy to Clipboard</b>','c. 之內：<b>拷貝至剪貼板</b>'))}${codeBox('-',"'-'")}${li(L('then <b>End If</b>','然後<b>結束如果</b>'))}
+ ${li(L('d. <b>Get All Alarms</b> (may be called <b>Find Alarms</b>)','d. <b>取得所有鬧鐘</b>（或叫<b>尋找鬧鐘</b>）'))}
+ ${li(L('e. <b>Repeat with Each</b> → inside: <b>If</b> Repeat Item\'s <b>Name</b> (or <b>Label</b>) <b>contains</b>','e. <b>重複每一項</b> → 之內：<b>如果</b>重複項目的<b>名稱</b>（或<b>標籤</b>）<b>包含</b>'))}${codeBox('FocusBack',"'FocusBack'")}
+ ${li(L('f. inside that If: <b>Delete Alarm</b> → Repeat Item','f. 在該「如果」之內：<b>刪除鬧鐘</b> → 重複項目'))}
+ <h3 style="margin-top:16px">② FocusBack Gate</h3>
+ ${li(L('a. <b>Get Clipboard</b>, then <b>If</b> Clipboard <b>is</b>','a. <b>取得剪貼板</b>，然後<b>如果</b>剪貼板<b>是</b>'))}${codeBox('FBPASS',"'FBPASS'")}
+ ${li(L('b. inside: <b>Run Shortcut</b> → FocusBack Clear','b. 之內：<b>執行捷徑</b> → FocusBack Clear'))}
+ ${li(L('c. still inside: <b>Adjust Date</b>: Add <b>20 minutes</b> to <b>Current Date</b>','c. 仍在之內：<b>調整日期</b>：在<b>目前日期</b>加 <b>20 分鐘</b>'))}
+ ${li(L('d. still inside: <b>Create Alarm</b>: time = <b>Adjusted Date</b>, label','d. 仍在之內：<b>製作鬧鐘</b>：時間＝<b>已調整日期</b>，標籤'))}${codeBox('FocusBack check-in',"'FocusBack check-in'")}
+ ${li(L('e. under <b>Otherwise</b>: <b>Open URLs</b>','e. 在<b>否則</b>之下：<b>打開 URL</b>'))}${codeBox(gateURL(),'gateURL()')}
+ <h3 style="margin-top:16px">③ FocusBack Check-in</h3>
+ ${li(L('a. <b>Get All Alarms</b> → <b>Repeat with Each</b> → <b>If</b> Repeat Item\'s <b>Name</b> <b>contains</b> FocusBack','a. <b>取得所有鬧鐘</b> → <b>重複每一項</b> → <b>如果</b>重複項目的<b>名稱</b><b>包含</b> FocusBack'))}
+ ${li(L('b. inside that If: <b>Delete Alarm</b> → Repeat Item, then <b>Open URLs</b>','b. 在該「如果」之內：<b>刪除鬧鐘</b> → 重複項目，然後<b>打開 URL</b>'))}${codeBox(checkURL(),'checkURL()')}
+ <h3 style="margin-top:16px">${L('Share','分享')}</h3>
+ <p class="mut sm">${L('For each shortcut: long-press → <b>Share</b> → <b>Copy iCloud Link</b>, and paste it here.','每個捷徑：長按 → <b>分享</b> → <b>拷貝 iCloud 連結</b>，貼在這裡。')}</p>
+ ${LINKS.map(l=>`<div class="sm" style="font-weight:700;margin-top:8px">${l[1]}</div><input placeholder="https://www.icloud.com/shortcuts/…" value="${esc(S[l[0]])}" onchange="setLink('${l[0]}',this.value)">`).join('')}
  <button class="btn" onclick="shareSetup()">📤 ${L('Share FocusBack setup with friends','分享 FocusBack 設定給朋友')}</button>
- <p class="mut sm">${L('Friends who open your shared link get the “Get FocusBack Gate” button automatically.','朋友打開你分享的連結後，會自動看到「取得 FocusBack Gate」按鈕。')}</p></details>`)}
+ <p class="mut sm">${L('Friends who open your shared link get the three “Get” buttons automatically.','朋友打開你分享的連結後，會自動看到三個「取得」按鈕。')}</p></details>`)}
 
 /* ========== science ========== */
 function about(){const R=[
@@ -535,10 +585,10 @@ function about(){const R=[
  <div class="card"><h3>${L('Key references','主要參考')}</h3><ol class="reflist">${R.map(r=>`<li><a href="${r[1]}" target="_blank" rel="noopener">${esc(r[0])}</a></li>`).join('')}</ol></div>`)}
 
 /* ========== boot ========== */
-(function boot(){const qp=new URLSearchParams(location.search),from=qp.get('from'),gate=qp.get('gate');
- if(gate&&/^https:\/\/www\.icloud\.com\/shortcuts\//.test(gate)){S.gate=gate;save()}
- if(from||gate){try{history.replaceState(null,'',location.pathname)}catch(e){}}
- if(from&&S.onboarded)startPause(from);else render();
+(function boot(){const qp=new URLSearchParams(location.search),from=qp.get('from');let got=false;
+ ['gate','clear','chk'].forEach(k=>{const v=qp.get(k);if(v&&/^https:\/\/www\.icloud\.com\/shortcuts\//.test(v)){S[k]=v;got=true}});if(got)save();
+ if(from||got){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+ if(from==='check'&&S.onboarded)checkIn();else if(from&&S.onboarded)startPause(from);else render();
  setInterval(()=>{if(!G&&!cur&&S.onboarded)document.body.classList.toggle('bed',isBed())},60000)})();
 </script>
 </body>
