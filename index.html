@@ -118,6 +118,17 @@ body.bed .bank{background:linear-gradient(135deg,#1F5F57,#27766A)}
 .pill3 b{font-size:22px}
 .note{font-size:13px;color:var(--mut);background:var(--pri2);border-radius:12px;padding:10px 12px;margin:10px 0}
 .reflist li{margin:6px 0;font-size:14px}
+.ex{margin:8px 0}.ex summary{color:var(--pri);font-weight:700;font-size:14px;cursor:pointer;list-style:none}.ex summary::-webkit-details-marker{display:none}
+.ph{background:#F2F2F7;border-radius:24px;padding:12px 10px 10px;margin:8px 0;border:6px solid #1c1c1e;color:#000;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang HK",system-ui,sans-serif}
+.phh{display:flex;justify-content:space-between;align-items:center;padding:0 4px 8px;font-size:15px;color:#000}.phh span:first-child{color:#1E7BF2;font-size:22px;line-height:1}
+.ac{background:#fff;border-radius:14px;padding:9px 10px;margin:6px 0;display:flex;gap:9px;align-items:flex-start;font-size:14px;font-weight:600;line-height:1.75;color:#000;word-break:break-word}
+.ic{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:13px;flex:none;color:#fff;font-weight:800;margin-top:2px}
+.tk{background:#E8F1FD;color:#1E7BF2;border-radius:6px;padding:1px 6px;font-weight:600;white-space:normal}
+.opts{background:#fff;border-radius:12px;margin:6px 0;overflow:hidden}.orow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;font-size:14px;border-bottom:1px solid #E5E5EA;color:#000}.orow:last-child{border:0}
+.lbl2{font-size:11px;font-weight:700;color:#6D6D72;text-transform:uppercase;letter-spacing:.06em;margin:10px 4px 2px}
+.tgl{display:inline-block;width:40px;height:24px;border-radius:12px;background:#E5E5EA;position:relative}.tgl:after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}.tgl.on{background:#34C759}.tgl.on:after{left:18px}
+.cap{font-size:11px;color:#6D6D72;text-align:center;margin-top:8px}
+
 </style>
 </head>
 <body>
@@ -523,6 +534,28 @@ function shareSetup(){if(!S.gate){toast(L('Paste your iCloud links first','先�
 function setLink(k,v){v=v.trim();if(v&&!/^https:\/\/www\.icloud\.com\/shortcuts\//.test(v)){toast(L('That doesn\'t look like an iCloud shortcut link','這不像 iCloud 捷徑連結'));return}S[k]=v;save();render()}
 function codeBox(t,js){return`<div class="code"><span>${esc(t)}</span><button onclick="copyText(${js})">${L('Copy','複製')}</button></div>`}
 function li(t){return`<p style="margin:7px 0 2px">${t}</p>`}
+/* ---- illustrated Shortcuts screens ---- */
+const TK=x=>`<span class="tk">${x}</span>`;
+function MA(ic,bg,h,ind){return`<div class="ac" style="margin-left:${(ind||0)*18}px"><span class="ic" style="background:${bg}">${ic}</span><span>${h}</span></div>`}
+const GRY='#8E8E93',BLU='#3A82F7',ORG='#FF9500',RED='#FF3B30',IND='#5856D6';
+function PH(title,inner){return`<details class="ex"><summary>📱 ${L('See example','查看示例')}</summary><div class="ph"><div class="phh"><span>‹</span><b>${title}</b><span></span></div>${inner}<div class="cap">${L('Illustration only. Wording may differ slightly by iOS version and language.','僅為示意圖，字眼可能因 iOS 版本及語言略有不同。')}</div></div></details>`}
+function ORW(t,r){return`<div class="orow"><span>${t}</span><span>${r||''}</span></div>`}
+const CK='<b style="color:#1E7BF2">✓</b>',TGL=on=>`<i class="tgl ${on?'on':''}"></i>`;
+function trig(appsTxt,opened){return`<div class="opts">${ORW(L('App','App'),TK(appsTxt))}${ORW(L('Is Opened','已打開'),opened?CK:'')}${ORW(L('Is Closed','已關閉'),opened?'':CK)}</div>
+ <div class="opts">${ORW(L('Run After Confirmation','確認後執行'))}${ORW(L('Run Immediately','立即執行'),CK)}${ORW(L('Notify When Run','執行時通知'),TGL(false))}</div>`}
+function whenApps(opened){return MA('↗︎',GRY,`${L('When','當')} ${TK('Instagram')} ${TK('YouTube')} ${TK('Facebook')} ${L('is','')} ${TK(opened?L('Opened','已打開'):L('Closed','已關閉'))}`)}
+function runSC(n){return MA('◆',IND,`${L('Run','執行')} ${TK(n)}`)}
+function mockAutoA(){return PH(L('New Automation','新增自動化'),`<div class="lbl2">${L('Screen 1 · trigger','畫面 1 · 觸發條件')}</div>${trig('Instagram, YouTube, Facebook',true)}<div class="lbl2">${L('Screen 2 · action','畫面 2 · 動作')}</div>${whenApps(true)}${runSC('FocusBack Gate')}`)}
+function mockAutoB(){return PH(L('New Automation','新增自動化'),`<div class="lbl2">${L('Screen 1 · trigger','畫面 1 · 觸發條件')}</div>${trig('Instagram, YouTube, Facebook',false)}<div class="lbl2">${L('Screen 2 · action','畫面 2 · 動作')}</div>${whenApps(false)}${runSC('FocusBack Clear')}`)}
+function mockAutoC(){return PH(L('New Automation','新增自動化'),`<div class="lbl2">${L('Screen 1 · trigger','畫面 1 · 觸發條件')}</div><div class="opts">${ORW(L('Goes Off','響起時'))}${ORW(L('Is Snoozed','已延後'))}${ORW(L('Is Stopped','已停止'),CK)}</div><div class="opts">${ORW(L('Alarm','鬧鐘'),TK(L('Any','任何')))}</div><div class="opts">${ORW(L('Run Immediately','立即執行'),CK)}${ORW(L('Notify When Run','執行時通知'),TGL(false))}</div>
+ <div class="lbl2">${L('Screen 2 · action','畫面 2 · 動作')}</div>${MA('⏰',ORG,`${L('When','當')} ${TK(L('any alarm','任何鬧鐘'))} ${L('is','')} ${TK(L('Stopped','已停止'))}`)}${runSC('FocusBack Check-in')}`)}
+const CLIP=()=>MA('📋',BLU,L('Get clipboard','取得剪貼板'));
+const IFP=()=>MA('Y',GRY,`${L('If','如果')} ${TK('📋 '+L('Clipboard','剪貼板'))} ${TK(L('is','是'))} ${TK('FBPASS')}`);
+const ENDIF=i=>MA('Y',GRY,L('End If','結束如果'),i);
+function loopDel(withOpen){return MA('⏰',ORG,`${L('Get all alarms','取得所有鬧鐘')}`)+MA('↻',GRY,`${L('Repeat with each item in','重複每一項，於')} ${TK(L('Alarms','鬧鐘'))}`)+MA('Y',GRY,`${L('If','如果')} ${TK(L('Repeat Item','重複項目'))} ${TK(L('Name','名稱'))} ${TK(L('contains','包含'))} ${TK('FocusBack')}`,1)+MA('🗑',ORG,`${L('Delete','刪除')} ${TK(L('Repeat Item','重複項目'))}`,2)+(withOpen?MA('↗︎',BLU,`${L('Open','打開')} ${TK(esc(checkURL()))}`,2):'')+ENDIF(1)+MA('↻',GRY,L('End Repeat','結束重複'))}
+function mockClear(){return PH('FocusBack Clear',CLIP()+IFP()+MA('📄',BLU,`${L('Copy','拷貝')} ${TK('-')} ${L('to clipboard','至剪貼板')}`,1)+ENDIF(0)+loopDel(false))}
+function mockGate(){return PH('FocusBack Gate',CLIP()+IFP()+MA('◆',IND,`${L('Run','執行')} ${TK('FocusBack Clear')}`,1)+MA('📅',RED,`${L('Add','加')} ${TK('20')} ${TK(L('minutes','分鐘'))} ${L('to','至')} ${TK(L('Current Date','目前日期'))}`,1)+MA('⏰',ORG,`${L('Create alarm for','製作鬧鐘：')} ${TK(L('Adjusted Date','已調整日期'))} ${L('called','名稱')} ${TK('FocusBack check-in')}`,1)+MA('Y',GRY,L('Otherwise','否則'))+MA('↗︎',BLU,`${L('Open','打開')} ${TK(esc(gateURL()))}`,1)+ENDIF(0))}
+function mockCheck(){return PH('FocusBack Check-in',loopDel(true))}
 function guide(){const b=baseURL(),ok=/^https:\/\//.test(b)&&!/claude|anthropic|usercontent/.test(b),have=LINKS.filter(l=>S[l[0]]);
  shell(`<div class="top"><button class="x" onclick="go('home')">←</button><b>${L('iPhone setup','iPhone 設定')}</b><span></span></div>
  <p class="mut">${L('Three shortcuts and three automations: a pause when you open a reels app, a one-time pass that ends when you leave, and a check-in every 20 minutes. About 5 minutes.','三個捷徑加三個自動化：打開短片 App 時暫停、離開即失效的一次性通行證，以及每 20 分鐘的提醒。約 5 分鐘。')}</p>
@@ -530,9 +563,9 @@ function guide(){const b=baseURL(),ok=/^https:\/\//.test(b)&&!/claude|anthropic|
  <div class="card">
  <div class="step"><div class="n">1</div><div>${have.length?`${L('Add the shortcuts. For each one, tap <b>Add Shortcut</b>, then come back to Safari:','加入捷徑。每個都按<b>加入捷徑</b>，然後回到 Safari：')}${have.map(l=>`<a class="btn pri" style="text-decoration:none;margin:8px 0 0" href="${esc(S[l[0]])}">${L('Get','取得')} ${l[1]}</a>`).join('')}${have.length<3?`<p class="note">${L('Some links are missing. Ask whoever shared FocusBack, or build them below.','部分連結未有。請向分享者索取，或在下面自行建立。')}</p>`:''}`
   :L('Get the three shortcuts: <b>FocusBack Gate</b>, <b>FocusBack Clear</b> and <b>FocusBack Check-in</b>. If someone shared FocusBack with you, open their setup link. If you are the first person, build them once using “Build the shortcuts yourself” below.','取得三個捷徑：<b>FocusBack Gate</b>、<b>FocusBack Clear</b> 和 <b>FocusBack Check-in</b>。如果有人分享 FocusBack 給你，請打開他的設定連結；如果你是第一位，請用下面「自己建立捷徑」做一次。')}</div></div>
- <div class="step"><div class="n">2</div><div><b>${L('Automation A · when opened','自動化 A · 打開時')}</b><br>${L('<b>Shortcuts</b> → <b>Automation</b> → <b>+</b> → <b>App</b> → <b>Choose</b> all your reels apps → tick only <b>Is Opened</b> → <b>Run Immediately</b>, <b>Notify When Run</b> off → <b>Next</b> → <b>New Blank Automation</b> → add <b>Run Shortcut</b> → <b>FocusBack Gate</b>.','<b>捷徑</b> → <b>自動化</b> → <b>＋</b> → <b>App</b> → <b>選擇</b>所有短片 App → 只勾<b>已打開</b> → <b>立即執行</b>，關閉<b>執行時通知</b> → <b>下一步</b> → <b>新增空白自動化</b> → 加入<b>執行捷徑</b> → <b>FocusBack Gate</b>。')}</div></div>
- <div class="step"><div class="n">3</div><div><b>${L('Automation B · when closed','自動化 B · 關閉時')}</b><br>${L('Same as A, but tick only <b>Is Closed</b>, and run <b>FocusBack Clear</b>. This ends the pass and cancels the 20-minute alarm when you leave.','與 A 相同，但只勾<b>已關閉</b>，並執行 <b>FocusBack Clear</b>。離開時會令通行證失效，並取消 20 分鐘鬧鐘。')}</div></div>
- <div class="step"><div class="n">4</div><div><b>${L('Automation C · check-in','自動化 C · 提醒')}</b><br>${L('<b>+</b> → <b>Alarm</b> → <b>Is Stopped</b> → <b>Any</b> → <b>Run Immediately</b> → <b>Next</b> → <b>New Blank Automation</b> → <b>Run Shortcut</b> → <b>FocusBack Check-in</b>. It only reacts to FocusBack alarms, not your morning alarm.','<b>＋</b> → <b>鬧鐘</b> → <b>已停止</b> → <b>任何</b> → <b>立即執行</b> → <b>下一步</b> → <b>新增空白自動化</b> → <b>執行捷徑</b> → <b>FocusBack Check-in</b>。只會回應 FocusBack 鬧鐘，不影響你的起床鬧鐘。')}</div></div>
+ <div class="step"><div class="n">2</div><div><b>${L('Automation A · when opened','自動化 A · 打開時')}</b><br>${L('<b>Shortcuts</b> → <b>Automation</b> → <b>+</b> → <b>App</b> → <b>Choose</b> all your reels apps → tick only <b>Is Opened</b> → <b>Run Immediately</b>, <b>Notify When Run</b> off → <b>Next</b> → <b>New Blank Automation</b> → add <b>Run Shortcut</b> → <b>FocusBack Gate</b>.','<b>捷徑</b> → <b>自動化</b> → <b>＋</b> → <b>App</b> → <b>選擇</b>所有短片 App → 只勾<b>已打開</b> → <b>立即執行</b>，關閉<b>執行時通知</b> → <b>下一步</b> → <b>新增空白自動化</b> → 加入<b>執行捷徑</b> → <b>FocusBack Gate</b>。')}${mockAutoA()}</div></div>
+ <div class="step"><div class="n">3</div><div><b>${L('Automation B · when closed','自動化 B · 關閉時')}</b><br>${L('Same as A, but tick only <b>Is Closed</b>, and run <b>FocusBack Clear</b>. This ends the pass and cancels the 20-minute alarm when you leave.','與 A 相同，但只勾<b>已關閉</b>，並執行 <b>FocusBack Clear</b>。離開時會令通行證失效，並取消 20 分鐘鬧鐘。')}${mockAutoB()}</div></div>
+ <div class="step"><div class="n">4</div><div><b>${L('Automation C · check-in','自動化 C · 提醒')}</b><br>${L('<b>+</b> → <b>Alarm</b> → <b>Is Stopped</b> → <b>Any</b> → <b>Run Immediately</b> → <b>Next</b> → <b>New Blank Automation</b> → <b>Run Shortcut</b> → <b>FocusBack Check-in</b>. It only reacts to FocusBack alarms, not your morning alarm.','<b>＋</b> → <b>鬧鐘</b> → <b>已停止</b> → <b>任何</b> → <b>立即執行</b> → <b>下一步</b> → <b>新增空白自動化</b> → <b>執行捷徑</b> → <b>FocusBack Check-in</b>。只會回應 FocusBack 鬧鐘，不影響你的起床鬧鐘。')}${mockAutoC()}</div></div>
  <div class="step"><div class="n">5</div><div>${L('Permissions in iPhone <b>Settings</b> → <b>Apps</b> → <b>Shortcuts</b>: set <b>Paste from Other Apps</b> to <b>Allow</b> (if shown), and under <b>Advanced</b> turn on <b>Allow Deleting Without Confirmation</b>.','iPhone <b>設定</b> → <b>App</b> → <b>捷徑</b>：把<b>從其他 App 貼上</b>設為<b>允許</b>（如有），並在<b>進階</b>開啟<b>允許刪除而不需確認</b>。')}</div></div>
  <div class="step"><div class="n">6</div><div>${L('Test: close Instagram fully, open it, choose “Yes, real purpose”. Leave Instagram and open it again: FocusBack should ask again. To test the check-in quickly, temporarily change 20 to 1 minute in FocusBack Gate.','測試：完全關閉 Instagram 再打開，選「是，有真正目的」。離開 Instagram 再打開：FocusBack 應再次詢問。想快速測試提醒，可暫時把 FocusBack Gate 的 20 分鐘改為 1 分鐘。')}</div></div>
  </div>
@@ -548,16 +581,16 @@ function guide(){const b=baseURL(),ok=/^https:\/\//.test(b)&&!/claude|anthropic|
  ${li(L('c. inside: <b>Copy to Clipboard</b>','c. 之內：<b>拷貝至剪貼板</b>'))}${codeBox('-',"'-'")}${li(L('then <b>End If</b>','然後<b>結束如果</b>'))}
  ${li(L('d. <b>Get All Alarms</b> (may be called <b>Find Alarms</b>)','d. <b>取得所有鬧鐘</b>（或叫<b>尋找鬧鐘</b>）'))}
  ${li(L('e. <b>Repeat with Each</b> → inside: <b>If</b> Repeat Item\'s <b>Name</b> (or <b>Label</b>) <b>contains</b>','e. <b>重複每一項</b> → 之內：<b>如果</b>重複項目的<b>名稱</b>（或<b>標籤</b>）<b>包含</b>'))}${codeBox('FocusBack',"'FocusBack'")}
- ${li(L('f. inside that If: <b>Delete Alarm</b> → Repeat Item','f. 在該「如果」之內：<b>刪除鬧鐘</b> → 重複項目'))}
+ ${li(L('f. inside that If: <b>Delete Alarm</b> → Repeat Item','f. 在該「如果」之內：<b>刪除鬧鐘</b> → 重複項目'))}${mockClear()}
  <h3 style="margin-top:16px">② FocusBack Gate</h3>
  ${li(L('a. <b>Get Clipboard</b>, then <b>If</b> Clipboard <b>is</b>','a. <b>取得剪貼板</b>，然後<b>如果</b>剪貼板<b>是</b>'))}${codeBox('FBPASS',"'FBPASS'")}
  ${li(L('b. inside: <b>Run Shortcut</b> → FocusBack Clear','b. 之內：<b>執行捷徑</b> → FocusBack Clear'))}
  ${li(L('c. still inside: <b>Adjust Date</b>: Add <b>20 minutes</b> to <b>Current Date</b>','c. 仍在之內：<b>調整日期</b>：在<b>目前日期</b>加 <b>20 分鐘</b>'))}
  ${li(L('d. still inside: <b>Create Alarm</b>: time = <b>Adjusted Date</b>, label','d. 仍在之內：<b>製作鬧鐘</b>：時間＝<b>已調整日期</b>，標籤'))}${codeBox('FocusBack check-in',"'FocusBack check-in'")}
- ${li(L('e. under <b>Otherwise</b>: <b>Open URLs</b>','e. 在<b>否則</b>之下：<b>打開 URL</b>'))}${codeBox(gateURL(),'gateURL()')}
+ ${li(L('e. under <b>Otherwise</b>: <b>Open URLs</b>','e. 在<b>否則</b>之下：<b>打開 URL</b>'))}${codeBox(gateURL(),'gateURL()')}${mockGate()}
  <h3 style="margin-top:16px">③ FocusBack Check-in</h3>
  ${li(L('a. <b>Get All Alarms</b> → <b>Repeat with Each</b> → <b>If</b> Repeat Item\'s <b>Name</b> <b>contains</b> FocusBack','a. <b>取得所有鬧鐘</b> → <b>重複每一項</b> → <b>如果</b>重複項目的<b>名稱</b><b>包含</b> FocusBack'))}
- ${li(L('b. inside that If: <b>Delete Alarm</b> → Repeat Item, then <b>Open URLs</b>','b. 在該「如果」之內：<b>刪除鬧鐘</b> → 重複項目，然後<b>打開 URL</b>'))}${codeBox(checkURL(),'checkURL()')}
+ ${li(L('b. inside that If: <b>Delete Alarm</b> → Repeat Item, then <b>Open URLs</b>','b. 在該「如果」之內：<b>刪除鬧鐘</b> → 重複項目，然後<b>打開 URL</b>'))}${codeBox(checkURL(),'checkURL()')}${mockCheck()}
  <h3 style="margin-top:16px">${L('Share','分享')}</h3>
  <p class="mut sm">${L('For each shortcut: long-press → <b>Share</b> → <b>Copy iCloud Link</b>, and paste it here.','每個捷徑：長按 → <b>分享</b> → <b>拷貝 iCloud 連結</b>，貼在這裡。')}</p>
  ${LINKS.map(l=>`<div class="sm" style="font-weight:700;margin-top:8px">${l[1]}</div><input placeholder="https://www.icloud.com/shortcuts/…" value="${esc(S[l[0]])}" onchange="setLink('${l[0]}',this.value)">`).join('')}
